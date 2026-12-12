@@ -4,8 +4,8 @@ This directory owns the curated registry and shared fixture contract used by
 the Go CLI and `@klozon/create-site`. It is not a public template marketplace.
 
 ```sh
-pnpm --dir starters/registry test
-pnpm --dir starters/registry verify:http
+pnpm --dir registry test
+pnpm --dir registry verify:http
 ```
 
 `starters.json` has schema version 1 and is limited to 64 KiB and 32 curated

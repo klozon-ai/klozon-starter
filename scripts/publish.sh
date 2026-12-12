@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # Publish @klozon/starter-corporate-standard and refresh the curated registry digest.
 #
-# The committed starters/registry/starters.json pins an integrity from an older
-# tarball and does NOT match the current package bytes. Publishing the package
-# without updating the digest leaves `klz init --template curated:...` broken.
+# `registry/starters.json` pins the integrity of the reviewed tarball, and
+# `pnpm --dir registry test` asserts it still matches the current package bytes.
+# Publishing new bytes without updating that digest leaves
+# `klz init --template curated:...` broken, so always re-run the registry tests
+# after changing the package.
 #
 # Prerequisites:
 #   1. `npm login` with @klozon publish rights.
 #   2. The SDK packages are already published (the starter's astro/ depends on them).
-#   3. Package version in package.json matches starters.json (`1.0.0`).
+#   3. The version in packages/corporate-standard/package.json matches
+#      registry/starters.json, and template.yaml plus both
+#      template.manifest.json copies declare the same version.
 #
 # Usage:
-#   ./scripts/publish-starter.sh --dry-run   # pack + print digest, publish nothing
-#   ./scripts/publish-starter.sh             # publish (irreversible)
+#   ./scripts/publish.sh --dry-run   # pack + print digest, publish nothing
+#   ./scripts/publish.sh             # publish (irreversible)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

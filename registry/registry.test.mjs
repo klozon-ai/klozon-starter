@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { integrityFor, parseStarterRegistry, starterChoices } from "./contract.mjs";
+import { integrityFor, parseStarterRegistry, starterChoices, validIdentifier } from "./contract.mjs";
 
 const source = readFileSync(new URL("./starters.json", import.meta.url), "utf8");
 
@@ -35,4 +35,35 @@ test("registry integrity matches its canonical pinned source contract", () => {
   const registry = parseStarterRegistry(source);
   assert.match(registry.starters[0].source, /^npm:@klozon\/starter-corporate-standard@1\.1\.0$/);
   assert.equal(integrityFor("test"), "sha256-n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=");
+});
+
+test("validIdentifier mirrors the engine's declarative-name rule", () => {
+  for (const name of ["astro", "leadForm", "ai-support", "member_portal", "a", "A1"]) {
+    assert.equal(validIdentifier(name), true, name);
+  }
+  for (const name of ["", "1astro", "-astro", "astro-", "astro--x", "astro-", "a".repeat(65), "astro x", "astro.x", "ast/ro"]) {
+    assert.equal(validIdentifier(name), false, JSON.stringify(name));
+  }
+  assert.equal(validIdentifier(undefined), false);
+  assert.equal(validIdentifier(42), false);
+});
+
+test("registry rejects invalid framework names", () => {
+  const registry = JSON.parse(source);
+  registry.starters[0].frameworks = ["astro", "1bad"];
+  assert.throws(() => parseStarterRegistry(JSON.stringify(registry)), { code: "INVALID_FRAMEWORK" });
+});
+
+test("registry rejects invalid capability names", () => {
+  const registry = JSON.parse(source);
+  registry.starters[0].capabilities = { ...registry.starters[0].capabilities, "bad name": true };
+  assert.throws(() => parseStarterRegistry(JSON.stringify(registry)), { code: "INVALID_CAPABILITY" });
+});
+
+test("registry accepts unknown but well-formed capability names", () => {
+  // Capability names are data: a new name must pass without an engine change.
+  const registry = JSON.parse(source);
+  registry.starters[0].capabilities = { ...registry.starters[0].capabilities, booking: true };
+  const parsed = parseStarterRegistry(JSON.stringify(registry));
+  assert.equal(parsed.starters[0].capabilities.booking, true);
 });

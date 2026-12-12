@@ -32,6 +32,23 @@ The two copies of `template.manifest.json` intentionally serve different
 contracts: the root file is a fast, source-independent discovery entry, while
 the framework file remains next to its implementation. Keep them identical.
 
+### Declaration precedence
+
+`template.manifest.json` may declare `engine`, `sdk` and `capabilities` at the
+manifest level. The engine resolves each one as
+`firstNonempty(manifest.<field>, framework.<field>)`, and falls back to
+`template.yaml` capabilities only when the manifest declares none. A manifest
+declaration therefore overrides the framework entry in `template.yaml`; declare
+it in exactly one place to avoid ambiguity.
+
+Capability and framework names are **data, not a whitelist**: the engine
+validates them with `internal/naming.ValidIdentifier`
+(`^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$`, 1-64 characters), and
+`@klozon/create-site` mirrors the same rule. Adding a new capability or
+framework must not require an engine or CLI release. `capabilities` must be a
+`name: boolean` mapping in both files — an array is rejected, because the engine
+unmarshals it into `map[string]bool`.
+
 Required capabilities are compatibility and UI declarations only. Publishing or
 selecting a starter must not enable a capability, alter RBAC, create an Agent,
 or grant a Token permission. The backend remains the authorization boundary.
@@ -84,6 +101,14 @@ includes `version`, `source`, `integrity`, `frameworks`, `styles`, `engine`,
 `sdk`, and `capabilities`. Selection UI and `klz starter list` append `Other`
 themselves; it is not stored in JSON. Other resolution bypasses the curated
 registry entirely and uses the same artifact safety checks afterward.
+
+Three independent implementations consume this contract — `registry/contract.mjs`,
+the Go engine (`internal/starter/remote`) and `@klozon/create-site` — and nothing
+in the type system links them. `registry/parity.test.mjs` guards the shared
+constants (64 KiB, 32 entries, schema version 1) and the declarative-name rule
+against the sibling checkouts, skipping when they are absent. Run it with
+`KLZ_ENGINE_REPO` / `KLZ_SDK_REPO` set to explicit paths in CI so a divergence
+fails instead of silently skipping.
 
 `registry/fixtures.mjs` generates the shared valid, tampered,
 traversal, symlink, incompatible-engine, and missing-integrity fixtures. Its
