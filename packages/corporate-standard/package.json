@@ -1,0 +1,30 @@
+{
+  "name": "@klozon/starter-corporate-standard",
+  "version": "1.0.0",
+  "description": "Official self-contained Corporate Standard Astro starter for Klozon",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "template.yaml",
+    "template.manifest.json",
+    "astro",
+    "industries",
+    "styles",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon.git",
+    "directory": "starters/packages/corporate-standard"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "klozonStarter": {
+    "schemaVersion": 1,
+    "id": "corporate-standard",
+    "industry": "industries/corporate/industry.yaml",
+    "styles": "styles"
+  }
+}

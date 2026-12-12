@@ -1,0 +1,95 @@
+---
+import { buildJsonLd } from "@klozon/core";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import ContactCta from "../components/ContactCta.astro";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, type PageSection } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const siteUrl = getSiteUrl(Astro.url);
+const [siteConfig, homeResponse, productsResponse, newsResponse] = await Promise.all([
+  fetchSiteConfig(),
+  klz.get("page", "home", { fields: "@detail", fallback: null }),
+  klz.list("product", { fields: ["slug", "title", "summary", "coverImage", "category", "price"], pageSize: 3, fallback: [] }),
+  klz.list("news", { fields: ["slug", "title", "summary", "category", "published_at"], pageSize: 3, sort: "-published_at", fallback: [] }),
+]);
+const brandName = getBrandName(siteConfig);
+const siteCapabilities = getCapabilities(siteConfig);
+const home = homeResponse.data;
+const sections = (home?.sections ?? []) as unknown as PageSection[];
+const hero = sections.find((section) => section.type === "hero");
+const capabilities = sections.find((section) => section.type === "capabilities");
+const story = sections.find((section) => section.type === "story");
+const heroImage = getMediaUrl(hero?.image ?? home?.coverImage);
+const storyImage = getMediaUrl(story?.image);
+const jsonLd = buildJsonLd({ kind: "Organization", siteUrl, data: siteConfig as unknown as Record<string, unknown> });
+---
+
+<BaseLayout title={home?.seoTitle ?? siteConfig.seoDefaultTitle ?? brandName} description={home?.seoDescription ?? home?.summary ?? siteConfig.seoDefaultDescription} canonical={siteUrl} jsonLd={jsonLd} siteConfig={siteConfig}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">{hero?.eyebrow ?? "WELCOME"}</p>
+        <h1>{(hero?.heading ?? home?.title ?? brandName).split("\n").map((line) => <span>{line}</span>)}</h1>
+        <p class="hero-description">{hero?.text ?? home?.summary ?? siteConfig.seoDefaultDescription}</p>
+        <div class="hero-actions"><a class="button button-primary" href={hero?.primaryAction?.href ?? "/products"}>{hero?.primaryAction?.label ?? "浏览产品"}<span aria-hidden="true">↗</span></a>{(hero?.secondaryAction || siteCapabilities.leadForm) && <a class="text-link" href={hero?.secondaryAction?.href ?? "/contact"}>{hero?.secondaryAction?.label ?? "联系我们"}<span aria-hidden="true">→</span></a>}</div>
+      </div>
+      {heroImage && <div class="hero-visual"><div class="hero-frame"><img src={heroImage} alt={home?.title ?? brandName} width="1200" height="801" fetchpriority="high" /></div><div class="hero-note"><span class="status-dot"></span><span>{brandName}<br /><strong>BUILT WITH KLOZON</strong></span></div></div>}
+    </div>
+  </section>
+
+  {capabilities && <section class="capabilities"><div class="container"><div class="section-heading"><div><p class="eyebrow">{capabilities.eyebrow}</p><h2>{capabilities.heading?.split("\n").map((line) => <span>{line}</span>)}</h2></div><a class="text-link" href="/about">了解更多 <span aria-hidden="true">→</span></a></div><div class="capability-grid">{capabilities.items?.map((item, index) => <article><span class="capability-number">{String(index + 1).padStart(2, "0")}</span><h3>{item.title}</h3><p>{item.text}</p><a class="text-link" href={item.href}>进一步了解 <span class="visually-hidden">{item.title}</span><span aria-hidden="true">↗</span></a></article>)}</div></div></section>}
+
+  <section class="products-section"><div class="container"><div class="section-heading"><div><p class="eyebrow">OUR PRODUCTS</p><h2>产品与服务</h2></div><a class="text-link" href="/products">查看全部产品 <span aria-hidden="true">→</span></a></div>{productsResponse.data.length > 0 ? <div class="product-grid">{productsResponse.data.map((product, index) => <ProductCard product={product} siteConfig={siteConfig} index={index} />)}</div> : <p class="empty-state">暂无产品内容。</p>}</div></section>
+
+  {story && <section class="story"><div class="container story-grid">{storyImage && <div class="story-media"><img src={storyImage} alt={story.heading ?? brandName} width="1200" height="801" loading="lazy" /></div>}<div class="story-copy"><p class="eyebrow">{story.eyebrow}</p><h2>{story.heading?.split("\n").map((line) => <span>{line}</span>)}</h2><p>{story.text}</p><a class="button button-outline" href={story.primaryAction?.href ?? "/about"}>{story.primaryAction?.label ?? `关于 ${brandName}`} <span aria-hidden="true">↗</span></a></div></div></section>}
+
+  <section class="insights"><div class="container"><div class="section-heading"><div><p class="eyebrow">NEWS & INSIGHTS</p><h2>资讯与动态</h2></div><a class="text-link" href="/news">查看全部资讯 <span aria-hidden="true">→</span></a></div>{newsResponse.data.length > 0 ? <div class="news-list">{newsResponse.data.map((article) => <article><span class="news-category">{article.category}</span><h3><a href={`/news/${article.slug}`}>{article.title}</a></h3><p>{article.summary}</p><a class="news-arrow" href={`/news/${article.slug}`} aria-label={`阅读：${article.title}`}>↗</a></article>)}</div> : <p class="empty-state">暂无资讯内容。</p>}</div></section>
+  <ContactCta siteConfig={siteConfig} />
+</BaseLayout>
+
+<style>
+  .hero { overflow: hidden; padding: var(--space-3xl) 0; }
+  .hero-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: var(--space-3xl); align-items: center; }
+  .hero-grid > :only-child { grid-column: 1 / -1; max-width: 60rem; }
+  h1 { margin: var(--space-lg) 0; font-size: clamp(3.4rem, 2.2rem + 4.5vw, 6.3rem); font-weight: 500; line-height: 1.13; letter-spacing: -0.075em; }
+  h1 span { display: block; }
+  h1 span:last-child { color: var(--muted); }
+  .hero-description { max-width: 36rem; white-space: pre-line; color: var(--muted); font-size: 1rem; }
+  .hero-actions { display: flex; align-items: center; gap: var(--space-lg); margin-block-start: var(--space-xl); }
+  .hero-visual { position: relative; padding: 0 0 var(--space-2xl) var(--space-xl); }
+  .hero-frame { position: relative; aspect-ratio: 4 / 3.4; }
+  .hero-frame::before { content: ""; position: absolute; inset: calc(-1 * var(--space-xl)) var(--space-xl) var(--space-xl) calc(-1 * var(--space-xl)); border: 1px solid var(--line); }
+  .hero-frame img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+  .hero-note { position: absolute; bottom: 0; left: 0; display: flex; align-items: center; gap: var(--space-sm); min-width: 82%; padding: var(--space-md) var(--space-lg); background: var(--ink); color: var(--text-on-dark-muted); font-size: 0.72rem; line-height: 1.65; }
+  .hero-note strong { color: var(--paper); font: 0.6rem var(--mono); letter-spacing: 0.08em; }
+  .status-dot { width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--orange); }
+  .capabilities { padding: var(--space-4xl) 0; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--space-xl); margin-block-end: var(--space-2xl); }
+  .section-heading h2, .story h2 { margin: var(--space-lg) 0 0; font-size: clamp(2.25rem, 1.5rem + 2.5vw, 4rem); font-weight: 500; line-height: 1.22; letter-spacing: -0.055em; }
+  .section-heading h2 span, .story h2 span { display: block; }
+  .capability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--line); }
+  .capability-grid article { position: relative; padding: var(--space-2xl) var(--space-xl) var(--space-md) 0; }
+  .capability-number { position: absolute; top: var(--space-xl); right: var(--space-xl); color: var(--disabled); font: 0.7rem var(--mono); }
+  .capability-grid h3 { margin: 0 0 var(--space-sm); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.03em; }
+  .capability-grid p { margin: 0 0 var(--space-md); color: var(--muted); font-size: 0.9rem; }
+  .capability-grid .text-link { border: 0; font-size: 0.8rem; }
+  .products-section { padding: var(--space-section) 0 var(--space-4xl); background: var(--surface-subtle); }
+  .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); }
+  .story { padding: var(--space-4xl) 0; }
+  .story-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--space-4xl); align-items: center; }
+  .story-media img { width: 100%; aspect-ratio: 4 / 3.3; object-fit: cover; }
+  .story-copy > p:not(.eyebrow) { margin: var(--space-lg) 0 var(--space-xl); color: var(--muted); }
+  .insights { padding: var(--space-4xl) 0; }
+  .news-list { border-top: 1px solid var(--line); }
+  .news-list article { display: grid; grid-template-columns: 140px 1.2fr 1fr 40px; align-items: center; gap: var(--space-xl); padding: var(--space-lg) 0; border-bottom: 1px solid var(--line); }
+  .news-category { color: var(--muted); font-size: 0.75rem; }
+  .news-list h3 { margin: 0; font-size: 1.1rem; font-weight: 500; }
+  .news-list h3 a:hover { text-decoration: underline; }
+  .news-list p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+  .news-arrow { font-size: 1.5rem; text-align: right; }
+  @media (max-width: 1000px) { .hero-grid { gap: var(--space-2xl); } .hero { padding-top: var(--space-2xl); } .hero-visual { padding-left: 0; } .story-grid { gap: var(--space-2xl); } .news-list article { grid-template-columns: 100px 1fr 30px; } .news-list p { display: none; } }
+  @media (max-width: 750px) { .hero-grid { grid-template-columns: 1fr; gap: var(--space-2xl); } h1 { font-size: clamp(3.3rem, 2rem + 7vw, 5.5rem); } .hero-visual { max-width: 600px; width: 100%; margin-inline: auto; } .capabilities, .story, .insights { padding: var(--space-3xl) 0; } .products-section { padding: var(--space-3xl) 0; } .section-heading { align-items: start; flex-direction: column; margin-bottom: var(--space-2xl); } .product-grid { grid-template-columns: 1fr; gap: var(--space-2xl); } .story-grid { grid-template-columns: 1fr; gap: var(--space-2xl); } .story-copy { order: -1; } .news-list article { grid-template-columns: 1fr 30px; gap: var(--space-sm); } .news-category { grid-column: 1 / -1; } }
+  @media (max-width: 400px) { .hero-actions { align-items: start; flex-direction: column; gap: var(--space-md); } }
+  .visually-hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+</style>

@@ -1,0 +1,36 @@
+---
+import type { Product, SiteConfig } from "../klozon-types";
+import { getBrandName, getMediaUrl } from "../lib/klozon";
+
+interface Props { product: Product; siteConfig: SiteConfig; index?: number; }
+const { product, siteConfig, index = 0 } = Astro.props;
+---
+
+<article class="product-card">
+  <div class="product-media">
+    <span class="product-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+    {product.coverImage && <img src={getMediaUrl(product.coverImage)} alt={product.title} width="800" height="600" loading="lazy" />}
+    {product.category && <span class="product-category">{getBrandName(siteConfig)} / {product.category}</span>}
+  </div>
+  <h3><a class="card-link" href={`/products/${product.slug}`}>{product.title}</a></h3>
+  <p>{product.summary}</p>
+  <footer>
+    <span>了解产品</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+  </footer>
+</article>
+
+<style>
+  .product-card { container-type: inline-size; position: relative; border-top: 1px solid var(--line); padding-block-start: var(--space-lg); }
+  .product-media { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--surface-media); border-radius: var(--radius-medium); }
+  img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
+  .product-index { position: absolute; inset: var(--space-md) auto auto var(--space-md); z-index: 1; font: 0.75rem var(--mono); color: var(--text-on-dark); }
+  .product-category { position: absolute; inset: auto 0 0; padding: var(--space-sm) var(--space-md); background: var(--ink-overlay); color: var(--text-on-dark); font: 0.65rem var(--mono); letter-spacing: 0.08em; }
+  h3 { margin: var(--space-lg) 0 var(--space-sm); font-size: 1.55rem; letter-spacing: -0.04em; }
+  p { min-height: 3.4em; margin: 0; color: var(--muted); font-size: 0.94rem; }
+  footer { display: flex; align-items: center; justify-content: space-between; margin-block-start: var(--space-lg); font-size: 0.85rem; }
+  .card-link::after { content: ""; position: absolute; inset: 0; }
+  .product-card:has(.card-link:hover) img { transform: scale(1.04); }
+  .product-card:has(.card-link:focus-visible) { outline: 3px solid var(--orange); outline-offset: var(--space-sm); }
+  .card-link:focus-visible { outline: none; }
+</style>

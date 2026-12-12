@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getMediaUrl, getSiteUrl } from "../../lib/klozon";
+import { parsePage } from "../../lib/pagination";
+const pageSize = 4;
+const requestedPage = parsePage(Astro.url.searchParams.get("page"));
+if (requestedPage === null) Astro.response.status = 404;
+const [siteConfig, articles] = await Promise.all([fetchSiteConfig(), requestedPage === null ? Promise.resolve(null) : getKlozonClient().list("news", { fields: "@card", page: requestedPage, pageSize, sort: "-published_at", fallback: [] })]);
+const brandName = getBrandName(siteConfig);
+const pagination = articles?.meta?.pagination ?? { page: 1, pageSize, total: 0, pageCount: 0 };
+const isOutOfRange = requestedPage === null || (pagination.pageCount > 0 && pagination.page > pagination.pageCount);
+if (isOutOfRange) Astro.response.status = 404;
+const pageSuffix = pagination.page > 1 ? ` - 第 ${pagination.page} 页` : "";
+---
+<BaseLayout title={`资讯动态${pageSuffix} | ${brandName}`} description={`${brandName} 的最新资讯与内容动态。`} canonical={`${getSiteUrl(Astro.url)}/news${pagination.page > 1 ? `?page=${pagination.page}` : ""}`} siteConfig={siteConfig}>
+  <section class="page-hero"><div class="container"><p class="eyebrow">NEWS & INSIGHTS</p><h1>资讯与动态</h1><p>分享最新动态、实践思考与行业观察。</p></div></section>
+  <section class="news-index"><div class="container">{isOutOfRange ? <div class="empty-page"><h2>没有找到这一页</h2><p>该页码不存在或已超出文章列表范围。</p><a class="button button-primary" href="/news">返回资讯动态 <span aria-hidden="true">↗</span></a></div> : <>{articles && articles.data.length > 0 ? <div class="news-grid">{articles.data.map((article, index) => <article class="news-card">{article.coverImage && <div class="news-image"><img src={getMediaUrl(article.coverImage)} alt="" width="800" height="600" loading={index === 0 && pagination.page === 1 ? "eager" : "lazy"} fetchpriority={index === 0 && pagination.page === 1 ? "high" : undefined} />{article.category && <span>{article.category}</span>}</div>}<p class="news-date">{article.published_at ? new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" }).format(new Date(article.published_at)) : "LATEST NEWS"}</p><h2><a class="card-link" href={`/news/${article.slug}`}>{article.title}</a></h2><p>{article.summary}</p><footer>阅读全文 <span aria-hidden="true">↗</span></footer></article>)}</div> : <p class="empty-state">暂无资讯内容。</p>}<Pagination basePath="/news" pagination={pagination} label="新闻列表分页" /></>}</div></section>
+  <ContactCta siteConfig={siteConfig} />
+</BaseLayout>
+<style>
+.news-index{padding:var(--space-3xl) 0 var(--space-4xl)}.news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3xl) var(--space-2xl)}.news-card{position:relative}.news-image{position:relative;aspect-ratio:4/2.7;overflow:hidden;border-radius:var(--radius-medium)}.news-image img{width:100%;height:100%;object-fit:cover;transition:transform 400ms}.news-image>span{position:absolute;bottom:0;left:0;background:var(--paper);padding:var(--space-sm) var(--space-md);font-size:.7rem}.news-date{margin:var(--space-lg) 0 var(--space-sm);color:var(--muted);font:.65rem var(--mono)}h2{font-size:1.65rem;line-height:1.4;letter-spacing:-.035em;margin:0 0 var(--space-md);font-weight:500}.news-card>p:not(.news-date){color:var(--muted);font-size:.9rem}.news-card footer{display:flex;justify-content:space-between;padding-top:var(--space-md);border-top:1px solid var(--line);font-size:.8rem}.card-link::after{content:"";position:absolute;inset:0}.news-card:has(.card-link:hover) img{transform:scale(1.035)}.news-card:has(.card-link:focus-visible){outline:3px solid var(--orange);outline-offset:var(--space-sm)}.card-link:focus-visible{outline:none}.empty-page{padding:var(--space-2xl) 0;max-width:600px}.empty-page h2{font-size:2rem;font-weight:500}.empty-page p{color:var(--muted);margin-bottom:var(--space-xl)}@media(max-width:700px){.news-grid{grid-template-columns:1fr}.news-index{padding:var(--space-2xl) 0 var(--space-3xl)}}
+</style>

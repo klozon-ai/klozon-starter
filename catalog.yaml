@@ -1,0 +1,8 @@
+schemaVersion: 1
+version: 1.0.0
+defaults:
+  industry: corporate
+  template: corporate-standard
+  framework: astro
+  style: editorial-light
+  database: sqlite

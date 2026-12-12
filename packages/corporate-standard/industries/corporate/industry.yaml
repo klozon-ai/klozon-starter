@@ -1,0 +1,20 @@
+schemaVersion: 1
+name: corporate
+version: 1.0.0
+title: Corporate
+preset: corporate-showcase
+schemas:
+  - schemas/site_config.yaml
+  - schemas/page.yaml
+  - schemas/product.yaml
+  - schemas/news.yaml
+  - schemas/lead.yaml
+presets:
+  - presets/corporate-showcase.yaml
+views:
+  - views/top_products.sqlite.sql
+  - views/top_products.postgres.sql
+  - views/top_products.mysql.sql
+examples:
+  directory: content
+  optional: true
