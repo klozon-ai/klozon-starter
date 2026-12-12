@@ -23,4 +23,5 @@ do not require the starter registry.
 `template.yaml` declares `leadForm` and `aiSupport` as required capabilities.
 These declarations only drive compatibility checks and UI rendering; they never
 enable backend features or grant permissions. See `docs/starter-publishing.md`
-in the Klozon repository for the release and registry procedure.
+in the `klozon-ai/klozon-starter` repository for the release and registry
+procedure.

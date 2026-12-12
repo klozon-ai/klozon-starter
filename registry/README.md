@@ -21,6 +21,16 @@ The canonical curated `source` is a version-pinned npm identifier. Its integrity
 must match the bytes published for that exact version. HTTP fixture entries may
 use a relative tarball URL so the same contract can be served locally.
 
+This file keeps the npm form even before that version exists on npm, so the
+reviewed entry names the channel it will be served from. While the version is
+unresolved, the live `klozon-releases` entry may instead point at
+`artifacts/corporate-standard-<version>.tgz` over HTTPS. That is a channel swap
+over identical bytes, never a second contract: same version, same digest. Copy
+an `npm:` entry to `klozon-releases` only after
+`npm view @klozon/starter-corporate-standard@<version> version` succeeds — the
+CLI resolves npm metadata before downloading, so an early copy fails `klz init`
+with a 404.
+
 `fixtures.mjs` packs the official starter and deterministically creates a valid
 archive, a same-size integrity mismatch, a `../` traversal entry, a symbolic
 link, an incompatible engine range, and a registry entry without integrity.

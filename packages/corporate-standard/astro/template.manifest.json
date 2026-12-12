@@ -1,6 +1,6 @@
 {
   "name": "corporate-standard",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Official Klozon Corporate Standard template with capability-driven inquiry conversion, dynamic content pages, pagination and SEO",
   "requires": {
     "site_config": {

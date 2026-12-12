@@ -53,4 +53,17 @@ test("published tarball is self-contained and matches the curated integrity", (c
   assert.match(template, /engine: ">=0\.1\.0 <1\.0\.0"/);
   assert.match(template, /sdk: "0\.1\.0"/);
   assert.match(template, /leadForm: true/);
+
+  // One version, declared everywhere. A stale copy here ships a package whose
+  // manifest or template disagrees with the curated entry, which is exactly the
+  // drift that `1.0.0` manifests caused before this guard existed.
+  const version = registry.starters[0].version;
+  const escaped = version.replace(/\./g, "\\.");
+  const pkg = JSON.parse(entries.find((entry) => entry.name === "package/package.json").content.toString("utf8"));
+  const framework = JSON.parse(entries.find((entry) => entry.name === "package/astro/package.json").content.toString("utf8"));
+  assert.equal(pkg.version, version);
+  assert.equal(framework.version, version);
+  assert.equal(JSON.parse(manifests[0]).version, version);
+  assert.match(template, new RegExp(`^version: ${escaped}$`, "m"));
+  assert.match(template, new RegExp(`^\\s+version: ${escaped}$`, "m"));
 });

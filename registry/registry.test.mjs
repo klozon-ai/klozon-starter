@@ -8,7 +8,7 @@ const source = readFileSync(new URL("./starters.json", import.meta.url), "utf8")
 test("curated registry exposes only the default starter and synthetic Other", () => {
   const registry = parseStarterRegistry(source);
   assert.deepEqual(starterChoices(registry), [
-    { id: "corporate-standard", version: "1.1.0", default: true },
+    { id: "corporate-standard", version: registry.starters[0].version, default: true },
     { id: "Other", default: false },
   ]);
   assert.equal(registry.starters.some((starter) => starter.id === "Other"), false);
@@ -31,9 +31,11 @@ test("registry rejects unknown schema versions", () => {
   assert.throws(() => parseStarterRegistry(JSON.stringify(registry)), { code: "UNSUPPORTED_SCHEMA_VERSION" });
 });
 
-test("registry integrity matches its canonical pinned source contract", () => {
+test("curated source is a version-pinned npm identifier", () => {
   const registry = parseStarterRegistry(source);
-  assert.match(registry.starters[0].source, /^npm:@klozon\/starter-corporate-standard@1\.1\.0$/);
+  const entry = registry.starters[0];
+  const escaped = entry.version.replace(/\./g, "\\.");
+  assert.match(entry.source, new RegExp(`^npm:@klozon/starter-corporate-standard@${escaped}$`));
   assert.equal(integrityFor("test"), "sha256-n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=");
 });
 

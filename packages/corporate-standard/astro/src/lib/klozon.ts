@@ -1,12 +1,26 @@
 import { createAstroKlozonClient } from "@klozon/astro";
 import type { SiteConfig } from "../klozon-types";
 
+/**
+ * Capability flags resolved for rendering. Names are declarative data, so any
+ * capability declared by a newer starter or site is preserved instead of being
+ * dropped by a fixed four-field shape.
+ */
 export interface SiteCapabilities {
   auth: boolean;
   commerce: boolean;
   leadForm: boolean;
   aiSupport: boolean;
+  [name: string]: boolean;
 }
+
+/** Defaults for the capabilities this template renders, plus the fallback for unknown names. */
+const CAPABILITY_DEFAULTS: Record<string, boolean> = {
+  auth: false,
+  commerce: false,
+  leadForm: true,
+  aiSupport: false,
+};
 
 export interface NavItem {
   id?: string;
@@ -35,7 +49,12 @@ const DEFAULT_SITE_CONFIG: SiteConfig = {
   title: "Klozon Site",
   brandName: "Klozon",
   siteType: "corporate-showcase",
-  capabilities: { auth: false, commerce: false, leadForm: true, aiSupport: false },
+  capabilities: {
+    auth: CAPABILITY_DEFAULTS.auth,
+    commerce: CAPABILITY_DEFAULTS.commerce,
+    leadForm: CAPABILITY_DEFAULTS.leadForm,
+    aiSupport: CAPABILITY_DEFAULTS.aiSupport,
+  },
   headerNav: [
     { id: "nav_home", label: "首页", href: "/" },
     { id: "nav_products", label: "产品中心", href: "/products" },
@@ -77,13 +96,17 @@ export function getBrandName(siteConfig: SiteConfig): string {
 }
 
 export function getCapabilities(siteConfig: SiteConfig): SiteCapabilities {
-  const raw = siteConfig.capabilities ?? {};
-  return {
-    auth: Boolean(raw.auth),
-    commerce: Boolean(raw.commerce),
-    leadForm: raw.leadForm !== false,
-    aiSupport: Boolean(raw.aiSupport),
+  const declared = siteConfig.capabilities ?? {};
+  const capabilities: SiteCapabilities = {
+    auth: CAPABILITY_DEFAULTS.auth,
+    commerce: CAPABILITY_DEFAULTS.commerce,
+    leadForm: CAPABILITY_DEFAULTS.leadForm,
+    aiSupport: CAPABILITY_DEFAULTS.aiSupport,
   };
+  for (const [name, value] of Object.entries(declared)) {
+    capabilities[name] = Boolean(value);
+  }
+  return capabilities;
 }
 
 export function getNav(siteConfig: SiteConfig, key: "headerNav" | "footerNav"): NavItem[] {
