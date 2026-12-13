@@ -7,7 +7,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 
 const registryDirectory = dirname(fileURLToPath(import.meta.url));
-const starterDirectory = resolve(registryDirectory, "../packages/corporate-standard");
+const packagesDirectory = resolve(registryDirectory, "../packages");
 const expectedErrors = {
   valid: null,
   tampered: "INTEGRITY_MISMATCH",
@@ -17,7 +17,8 @@ const expectedErrors = {
   "missing-integrity": "MISSING_INTEGRITY",
 };
 
-export function packCorporateStandard(destination) {
+export function packStarter(starterId, destination) {
+  const starterDirectory = resolve(packagesDirectory, starterId);
   const output = execFileSync(
     "pnpm",
     ["pack", "--pack-destination", destination],
@@ -26,6 +27,10 @@ export function packCorporateStandard(destination) {
   const filename = output.trim().split("\n").at(-1).trim();
   const tarball = resolve(destination, filename);
   return { filename, path: tarball, data: readFileSync(tarball) };
+}
+
+export function packCorporateStandard(destination) {
+  return packStarter("corporate-standard", destination);
 }
 
 export function generateRegistryFixtures(outputDirectory, starterTarball) {
