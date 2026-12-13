@@ -12,7 +12,7 @@ publish is required. Local fixture tests publish neither resource, so use
 A curated entry's `source` is any reachable HTTPS `.tgz` URL, for example:
 
 ```
-https://raw.githubusercontent.com/klozon-ai/klozon-starter/main/artifacts/corporate-standard-<version>.tgz
+https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts/corporate-standard-<version>.tgz
 ```
 
 Because `integrity` pins the tarball bytes (`sha256-...`), you can swap `source`

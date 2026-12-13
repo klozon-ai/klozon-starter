@@ -14,7 +14,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARTIFACTS_DIR="$ROOT/artifacts"
 REGISTRY_FILE="$ROOT/registry/starters.json"
-DEFAULT_SOURCE_BASE="https://raw.githubusercontent.com/klozon-ai/klozon-starter/main/artifacts"
+DEFAULT_SOURCE_BASE="https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts"
 
 STARTER_ID="corporate-standard"
 SOURCE_OVERRIDE=""
@@ -203,5 +203,5 @@ fi
 echo "OK: updated registry/starters.json"
 echo "Next:"
 echo "  1. pnpm --dir registry test"
-echo "  2. Upload updated artifacts/*.tgz to the URLs declared in registry/starters.json (if changed)"
+echo "  2. Copy updated artifacts/*.tgz to klozon-releases/artifacts/ (or upload to the URL declared in registry/starters.json)"
 echo "  3. Copy registry/starters.json to klozon-releases/starters.json and push"

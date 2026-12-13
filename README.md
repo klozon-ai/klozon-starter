@@ -28,9 +28,10 @@ point to any HTTPS host (GitHub raw, Releases, CDN, OSS, etc.).
 pnpm --dir registry test
 ```
 
-Upload the archive to the URL configured in `registry/starters.json` (if hosted
-outside this repo), then copy `registry/starters.json` to the root of
-`klozon-releases` and push so `klz` and `@klozon/create-site` pick it up.
+Copy `artifacts/*.tgz` to `klozon-releases/artifacts/` (or upload to the URL
+configured in `registry/starters.json`), then copy `registry/starters.json` to
+the root of `klozon-releases` and push so `klz` and `@klozon/create-site` pick
+it up together.
 
 ## Consumers
 
