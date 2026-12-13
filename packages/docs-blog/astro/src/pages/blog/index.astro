@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Article } from "../../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const [siteConfig, articlesRes] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("article", { fields: "@card", pageSize: 50, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`技术博客 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/blog`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>技术博客</h1>
+    <div class="list">
+      {articlesRes.data.map((article) => (
+        <article class="item">
+          <h2><a href={`/blog/${article.slug}`}>{article.title}</a></h2>
+          {article.summary && <p>{article.summary}</p>}
+          <p class="meta">{article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); max-width: 52rem; }
+  .item { padding-block: var(--space-lg); border-bottom: 1px solid var(--line); }
+  .meta { color: var(--muted); font-size: 0.85rem; }
+</style>

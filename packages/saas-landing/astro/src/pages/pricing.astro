@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { FaqItem, PricingPlan } from "../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const [siteConfig, plansRes, faqRes] = await Promise.all([
+  fetchSiteConfig(),
+  klz.list("pricing_plan", { fields: "@detail", pageSize: 10, fallback: [] }),
+  klz.list("faq", { fields: "@detail", pageSize: 20, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`定价方案 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/pricing`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>定价方案</h1>
+    <div class="grid">
+      {plansRes.data.map((plan: PricingPlan) => (
+        <article class={`card ${plan.highlighted ? "featured" : ""}`}>
+          <h2>{plan.title}</h2>
+          <p class="price">{plan.billingCycle === "custom" ? "定制报价" : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? "年" : "月"}`}</p>
+          {plan.summary && <p>{plan.summary}</p>}
+          {Array.isArray(plan.features) && <ul>{plan.features.map((f) => <li>{f}</li>)}</ul>}
+          <a class="btn" href={plan.ctaHref || "/contact"}>{plan.ctaLabel || "立即咨询"}</a>
+        </article>
+      ))}
+    </div>
+    {faqRes.data.length > 0 && (
+      <section class="faq">
+        <h2>常见问题</h2>
+        {faqRes.data.map((item: FaqItem) => <details><summary>{item.title}</summary><p>{item.answer}</p></details>)}
+      </section>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-sm); }
+  .card.featured { border-color: var(--color-accent); }
+  .price { font-size: 1.75rem; font-weight: 700; margin: 0; }
+  .btn { margin-top: auto; display: inline-block; text-align: center; padding: 0.65rem 1rem; border-radius: var(--radius-small); background: var(--color-accent); color: var(--color-accent-text); }
+  .faq { margin-top: var(--space-3xl); }
+  .faq details { border-bottom: 1px solid var(--line); padding-block: var(--space-md); }
+</style>

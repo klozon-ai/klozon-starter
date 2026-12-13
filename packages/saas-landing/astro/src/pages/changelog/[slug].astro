@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { ChangelogEntry } from "../../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Not Found", { status: 404 });
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("changelog", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+]);
+const entry = res.data[0];
+if (!entry) return new Response("Not Found", { status: 404 });
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}/changelog/${entry.slug}`} siteConfig={siteConfig}>
+  <article class="container section">
+    <a href="/changelog">← 返回更新日志</a>
+    <p class="meta">{entry.versionTag} {entry.releaseType}</p>
+    <h1>{entry.title}</h1>
+    {entry.summary && <p class="summary">{entry.summary}</p>}
+    {paragraphs(entry.body).map((p) => <p>{p}</p>)}
+  </article>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); max-width: 48rem; }
+  .meta { color: var(--color-accent); font-size: 0.85rem; }
+  .summary { color: var(--muted); font-size: 1.1rem; }
+</style>

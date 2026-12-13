@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { Article, DocPage } from "../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const [siteConfig, docsRes, articlesRes] = await Promise.all([
+  fetchSiteConfig(),
+  klz.list("doc_page", { fields: "@card", pageSize: 6, fallback: [] }),
+  klz.list("article", { fields: "@card", pageSize: 6, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={siteConfig.seoDefaultTitle || brand} description={siteConfig.seoDefaultDescription} canonical={`${getSiteUrl(Astro.url)}/`} siteConfig={siteConfig}>
+  <section class="hero container">
+    <h1>{brand}</h1>
+    <p>{siteConfig.seoDefaultDescription}</p>
+    <div class="actions">
+      <a class="btn-primary" href="/docs">浏览文档</a>
+      <a class="btn-secondary" href="/blog">阅读博客</a>
+    </div>
+  </section>
+
+  {docsRes.data.length > 0 && (
+    <section class="container section">
+      <div class="section-head"><h2>快速入门文档</h2><a href="/docs">全部文档 →</a></div>
+      <div class="grid">
+        {docsRes.data.map((doc) => (
+          <a class="card" href={`/docs/${doc.slug}`}>
+            {doc.section && <span class="badge">{doc.section}</span>}
+            <h3>{doc.title}</h3>
+            {doc.summary && <p>{doc.summary}</p>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {articlesRes.data.length > 0 && (
+    <section class="container section">
+      <div class="section-head"><h2>最新文章</h2><a href="/blog">全部文章 →</a></div>
+      <div class="list">
+        {articlesRes.data.map((article) => (
+          <article class="item">
+            <h3><a href={`/blog/${article.slug}`}>{article.title}</a></h3>
+            {article.summary && <p>{article.summary}</p>}
+            <p class="meta">{article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-4xl); max-width: 50rem; }
+  .hero h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 var(--space-md); }
+  .hero p { font-size: 1.1rem; color: var(--muted); }
+  .actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); }
+  .btn-primary, .btn-secondary { padding: 0.7rem 1.2rem; border-radius: var(--radius-small); font-weight: 500; }
+  .btn-primary { background: var(--color-accent); color: var(--color-accent-text); }
+  .btn-secondary { border: 1px solid var(--line); }
+  .section { padding-block: var(--space-2xl); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-lg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
+  .card { display: block; border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+  .badge { font-size: 0.75rem; color: var(--color-accent); }
+  .item { padding-block: var(--space-md); border-bottom: 1px solid var(--line); }
+  .meta { font-size: 0.85rem; color: var(--muted); }
+</style>

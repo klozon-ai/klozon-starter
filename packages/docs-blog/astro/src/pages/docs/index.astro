@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { DocPage } from "../../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const [siteConfig, docsRes] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("doc_page", { fields: "@card", pageSize: 200, fallback: [] }),
+]);
+
+const grouped = new Map<string, DocPage[]>();
+for (const doc of docsRes.data) {
+  const key = doc.section || "通用";
+  const bucket = grouped.get(key) ?? [];
+  bucket.push(doc);
+  grouped.set(key, bucket);
+}
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`文档中心 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/docs`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>文档中心</h1>
+    {[...grouped.entries()].map(([section, items]) => (
+      <div class="group">
+        <h2>{section}</h2>
+        <div class="grid">
+          {items.map((doc) => (
+            <a class="card" href={`/docs/${doc.slug}`}>
+              <h3>{doc.title}</h3>
+              {doc.summary && <p>{doc.summary}</p>}
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); }
+  .group { margin-top: var(--space-2xl); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-md); }
+  .card { display: block; border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+</style>

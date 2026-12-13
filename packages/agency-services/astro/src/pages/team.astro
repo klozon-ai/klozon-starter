@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { TeamMember } from "../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("team_member", { fields: "@detail", pageSize: 50, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`顾问团队 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/team`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>顾问团队</h1>
+    <div class="grid">
+      {res.data.map((member: TeamMember) => (
+        <article class="card">
+          <h2>{member.title}</h2>
+          <p class="meta">{member.role}{member.practiceArea ? ` · ${member.practiceArea}` : ""}</p>
+          {member.bio && <p>{member.bio}</p>}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+  .meta { color: var(--color-accent); font-size: 0.85rem; }
+</style>

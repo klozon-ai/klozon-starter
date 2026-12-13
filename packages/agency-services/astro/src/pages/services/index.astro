@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Service } from "../../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("service", { fields: "@card", pageSize: 50, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`专业服务 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/services`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>专业服务</h1>
+    <div class="grid">
+      {res.data.map((item: Service) => (
+        <a class="card" href={`/services/${item.slug}`}>
+          {item.practiceArea && <span class="badge">{item.practiceArea}</span>}
+          <h2>{item.title}</h2>
+          {item.summary && <p>{item.summary}</p>}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .card { display: block; border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+  .badge { font-size: 0.75rem; color: var(--color-accent); }
+</style>

@@ -5,10 +5,14 @@ import { integrityFor, parseStarterRegistry, starterChoices, validIdentifier } f
 
 const source = readFileSync(new URL("./starters.json", import.meta.url), "utf8");
 
-test("curated registry exposes only the default starter and synthetic Other", () => {
+test("curated registry exposes the curated starters and synthetic Other", () => {
   const registry = parseStarterRegistry(source);
   assert.deepEqual(starterChoices(registry), [
-    { id: "corporate-standard", version: registry.starters[0].version, default: true },
+    ...registry.starters.map((starter) => ({
+      id: starter.id,
+      version: starter.version,
+      default: starter.id === registry.default,
+    })),
     { id: "Other", default: false },
   ]);
   assert.equal(registry.starters.some((starter) => starter.id === "Other"), false);

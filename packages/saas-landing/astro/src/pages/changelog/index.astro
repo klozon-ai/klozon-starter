@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { ChangelogEntry } from "../../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const [siteConfig, listRes] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("changelog", { fields: "@card", pageSize: 50, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`更新日志 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/changelog`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>更新日志</h1>
+    <div class="list">
+      {listRes.data.map((entry: ChangelogEntry) => (
+        <article class="item">
+          <div class="meta">{entry.versionTag && <span>{entry.versionTag}</span>}{entry.releaseType && <span>{entry.releaseType}</span>}</div>
+          <h2><a href={`/changelog/${entry.slug}`}>{entry.title}</a></h2>
+          {entry.summary && <p>{entry.summary}</p>}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); max-width: 52rem; }
+  .item { padding-block: var(--space-lg); border-bottom: 1px solid var(--line); }
+  .meta { display: flex; gap: var(--space-sm); font-size: 0.8rem; color: var(--color-accent); }
+</style>

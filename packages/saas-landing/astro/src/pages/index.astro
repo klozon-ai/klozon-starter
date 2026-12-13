@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCta from "../components/ContactCta.astro";
+import type { FaqItem, Feature, PricingPlan } from "../klozon-types";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const [siteConfig, homeRes, featuresRes, plansRes, faqRes] = await Promise.all([
+  fetchSiteConfig(),
+  klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1, fallback: [] }),
+  klz.list("feature", { fields: "@card", pageSize: 6, fallback: [] }),
+  klz.list("pricing_plan", { fields: "@card", pageSize: 4, fallback: [] }),
+  klz.list("faq", { fields: "@detail", pageSize: 6, fallback: [] }),
+]);
+
+const home = homeRes.data[0];
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+---
+
+<BaseLayout title={home?.seoTitle || siteConfig.seoDefaultTitle || brand} description={home?.seoDescription || siteConfig.seoDefaultDescription} canonical={`${siteUrl}/`} siteConfig={siteConfig}>
+  <section class="hero container">
+    <h1>{home?.title || brand}</h1>
+    <p>{home?.summary || siteConfig.seoDefaultDescription}</p>
+    <div class="actions">
+      <a class="btn-primary" href="/pricing">查看定价</a>
+      {capabilities.leadForm && <a class="btn-secondary" href="/contact">预约演示</a>}
+    </div>
+  </section>
+
+  {featuresRes.data.length > 0 && (
+    <section class="container section">
+      <div class="section-head"><h2>核心功能</h2><a href="/features">查看全部 →</a></div>
+      <div class="grid">
+        {featuresRes.data.map((item: Feature) => (
+          <article class="card">
+            {item.category && <span class="badge">{item.category}</span>}
+            <h3>{item.title}</h3>
+            {item.summary && <p>{item.summary}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {plansRes.data.length > 0 && (
+    <section class="container section">
+      <div class="section-head"><h2>透明定价</h2><a href="/pricing">完整对比 →</a></div>
+      <div class="grid">
+        {plansRes.data.map((plan: PricingPlan) => (
+          <article class={`card ${plan.highlighted ? "featured" : ""}`}>
+            <h3>{plan.title}</h3>
+            <p class="price">{plan.billingCycle === "custom" ? "定制报价" : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? "年" : "月"}`}</p>
+            {plan.summary && <p>{plan.summary}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {faqRes.data.length > 0 && (
+    <section class="container section">
+      <h2>常见问题</h2>
+      <div class="faq-list">
+        {faqRes.data.map((item: FaqItem) => (
+          <details>
+            <summary>{item.title}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-4xl); max-width: 52rem; }
+  .hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); margin: 0 0 var(--space-md); }
+  .hero p { font-size: 1.15rem; color: var(--muted); }
+  .actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); }
+  .btn-primary, .btn-secondary { padding: 0.75rem 1.25rem; border-radius: var(--radius-small); font-weight: 500; }
+  .btn-primary { background: var(--color-accent); color: var(--color-accent-text); }
+  .btn-secondary { border: 1px solid var(--line); }
+  .section { padding-block: var(--space-2xl); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-lg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+  .card.featured { border-color: var(--color-accent); }
+  .badge { font-size: 0.75rem; color: var(--color-accent); }
+  .price { font-size: 1.4rem; font-weight: 600; margin: 0.5rem 0; }
+  .faq-list details { border-bottom: 1px solid var(--line); padding-block: var(--space-md); }
+  .faq-list summary { cursor: pointer; font-weight: 500; }
+</style>

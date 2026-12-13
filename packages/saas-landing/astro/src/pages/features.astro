@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { Feature } from "../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../lib/klozon";
+
+const [siteConfig, featuresRes] = await Promise.all([
+  fetchSiteConfig(),
+  getKlozonClient().list("feature", { fields: "@detail", pageSize: 50, fallback: [] }),
+]);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`核心功能 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/features`} siteConfig={siteConfig}>
+  <section class="container section">
+    <h1>核心功能</h1>
+    <div class="grid">
+      {featuresRes.data.map((item: Feature) => (
+        <article class="card">
+          {item.category && <span class="badge">{item.category}</span>}
+          <h2>{item.title}</h2>
+          {item.summary && <p>{item.summary}</p>}
+          {paragraphs(item.body).map((p) => <p class="muted">{p}</p>)}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-3xl); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+  .badge { font-size: 0.75rem; color: var(--color-accent); }
+  .muted { color: var(--muted); }
+</style>

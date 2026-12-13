@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { DocPage } from "../../klozon-types";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Not Found", { status: 404 });
+const klz = getKlozonClient();
+const [siteConfig, docRes, allRes] = await Promise.all([
+  fetchSiteConfig(),
+  klz.list("doc_page", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+  klz.list("doc_page", { fields: "@card", pageSize: 200, fallback: [] }),
+]);
+const doc = docRes.data[0];
+if (!doc) return new Response("Not Found", { status: 404 });
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}/docs/${doc.slug}`} siteConfig={siteConfig}>
+  <div class="container docs-layout">
+    <aside class="sidebar">
+      <a class="back" href="/docs">← 文档首页</a>
+      <ul>
+        {allRes.data.map((item: DocPage) => (
+          <li><a href={`/docs/${item.slug}`} aria-current={item.slug === doc.slug ? "page" : undefined}>{item.title}</a></li>
+        ))}
+      </ul>
+    </aside>
+    <article class="content">
+      {doc.section && <p class="section-label">{doc.section}</p>}
+      <h1>{doc.title}</h1>
+      {doc.summary && <p class="summary">{doc.summary}</p>}
+      {paragraphs(doc.body).map((p) => <p>{p}</p>)}
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-2xl); padding-block: var(--space-3xl); }
+  .sidebar ul { list-style: none; padding: 0; margin: var(--space-md) 0 0; }
+  .sidebar li { margin-block: 0.4rem; }
+  .sidebar a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
+  .section-label { color: var(--color-accent); font-size: 0.85rem; }
+  .summary { color: var(--muted); font-size: 1.05rem; }
+  @media (max-width: 768px) { .docs-layout { grid-template-columns: 1fr; } }
+</style>
