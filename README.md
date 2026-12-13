@@ -6,24 +6,31 @@ catalog. It is independent of the Klozon engine repository.
 
 ## Layout
 
-- `packages/corporate-standard/` — npm-published starter package (Astro frontend,
+- `packages/corporate-standard/` — starter package (Astro frontend,
   industry contracts, styles, template manifest).
+- `artifacts/` — versioned `.tgz` archives served over HTTPS.
 - `registry/` — curated catalog (`starters.json`), shared security fixtures, and
   the contract parser used by both the Go CLI and `@klozon/create-site`.
 - `catalog.yaml` — default selection metadata.
-- `scripts/publish.sh` — pack, integrity check, publish, and catalog digest output.
+- `scripts/pack.sh` — pack `.tgz` into `artifacts/`, run safety checks, compute
+  the `sha256-...` digest, and update `registry/starters.json` (no npm publish).
 
-## Publish a starter
+## Update a starter
+
+Only `@klozon/*` SDK packages are published to npm. Starters are distributed as
+versioned HTTPS `.tgz` archives pinned by `sha256` integrity, so `source` can
+point to any HTTPS host (GitHub raw, Releases, CDN, OSS, etc.).
 
 ```sh
+./scripts/pack.sh
+# Or swap the hosting URL at the same time:
+# ./scripts/pack.sh --source https://cdn.example.com/corporate-standard-1.1.0.tgz
 pnpm --dir registry test
-./scripts/publish.sh --dry-run
-./scripts/publish.sh
 ```
 
-Publishing prints the tarball integrity. Update `registry/starters.json` with the
-new version and integrity, run the registry tests, then copy `registry/starters.json`
-to the root of `klozon-releases` so the engine and `create-site` can discover it.
+Upload the archive to the URL configured in `registry/starters.json` (if hosted
+outside this repo), then copy `registry/starters.json` to the root of
+`klozon-releases` and push so `klz` and `@klozon/create-site` pick it up.
 
 ## Consumers
 

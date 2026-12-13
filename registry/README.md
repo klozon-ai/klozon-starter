@@ -17,19 +17,13 @@ does not fetch `starters.json`. Explicit HTTPS artifacts require an integrity
 value supplied by the caller, while npm resolution obtains it from registry
 metadata.
 
-The canonical curated `source` is a version-pinned npm identifier. Its integrity
-must match the bytes published for that exact version. HTTP fixture entries may
-use a relative tarball URL so the same contract can be served locally.
-
-This file keeps the npm form even before that version exists on npm, so the
-reviewed entry names the channel it will be served from. While the version is
-unresolved, the live `klozon-releases` entry may instead point at
-`artifacts/corporate-standard-<version>.tgz` over HTTPS. That is a channel swap
-over identical bytes, never a second contract: same version, same digest. Copy
-an `npm:` entry to `klozon-releases` only after
-`npm view @klozon/starter-corporate-standard@<version> version` succeeds — the
-CLI resolves npm metadata before downloading, so an early copy fails `klz init`
-with a 404.
+The curated `source` is an explicit HTTPS `.tgz` URL pinned by `sha256-...`
+integrity (version-pinned `npm:` identifiers remain accepted for compatibility).
+Because the digest pins the tarball bytes, `source` can be swapped to any HTTPS
+host (GitHub raw, Releases, CDN, OSS, etc.) without changing client verification.
+HTTP fixture entries may use a relative tarball URL so the same contract can be
+served locally. Copy `registry/starters.json` to the root of `klozon-releases`
+only after the target `.tgz` URL is reachable.
 
 `fixtures.mjs` packs the official starter and deterministically creates a valid
 archive, a same-size integrity mismatch, a `../` traversal entry, a symbolic
