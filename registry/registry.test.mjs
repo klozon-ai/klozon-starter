@@ -35,16 +35,17 @@ test("registry rejects unknown schema versions", () => {
   assert.throws(() => parseStarterRegistry(JSON.stringify(registry)), { code: "UNSUPPORTED_SCHEMA_VERSION" });
 });
 
-test("curated source is a version-pinned npm identifier or HTTPS tarball URL", () => {
+test("curated sources are version-pinned npm identifiers or HTTPS tarball URLs", () => {
   const registry = parseStarterRegistry(source);
-  const entry = registry.starters[0];
-  const escaped = entry.version.replace(/\./g, "\\.");
-  const npmPattern = new RegExp(`^npm:@klozon/starter-corporate-standard@${escaped}$`);
   const httpsPattern = /^https:\/\/[^\s]+\.tgz$/;
-  assert.ok(
-    npmPattern.test(entry.source) || httpsPattern.test(entry.source),
-    `expected npm: or https://*.tgz source, got ${entry.source}`,
-  );
+  for (const entry of registry.starters) {
+    const escaped = entry.version.replace(/\./g, "\\.");
+    const npmPattern = new RegExp(`^npm:@klozon/starter-${entry.id}@${escaped}$`);
+    assert.ok(
+      npmPattern.test(entry.source) || httpsPattern.test(entry.source),
+      `expected npm: or https://*.tgz source for ${entry.id}, got ${entry.source}`,
+    );
+  }
   assert.equal(integrityFor("test"), "sha256-n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=");
 });
 

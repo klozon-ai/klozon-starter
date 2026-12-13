@@ -6,8 +6,12 @@ catalog. It is independent of the Klozon engine repository.
 
 ## Layout
 
-- `packages/corporate-standard/` — starter package (Astro frontend,
-  industry contracts, styles, template manifest).
+- `packages/` — starter packages (Astro frontend, industry contracts, styles,
+  template manifest):
+  - `packages/corporate-standard/` (default)
+  - `packages/saas-landing/`
+  - `packages/docs-blog/`
+  - `packages/agency-services/`
 - `artifacts/` — versioned `.tgz` archives served over HTTPS.
 - `registry/` — curated catalog (`starters.json`), shared security fixtures, and
   the contract parser used by both the Go CLI and `@klozon/create-site`.
@@ -22,9 +26,9 @@ versioned HTTPS `.tgz` archives pinned by `sha256` integrity, so `source` can
 point to any HTTPS host (GitHub raw, Releases, CDN, OSS, etc.).
 
 ```sh
-./scripts/pack.sh
-# Or swap the hosting URL at the same time:
-# ./scripts/pack.sh --source https://cdn.example.com/corporate-standard-1.1.0.tgz
+./scripts/pack.sh --all
+# Or pack a single starter / swap the hosting URL:
+# ./scripts/pack.sh corporate-standard --source https://cdn.example.com/corporate-standard-1.1.0.tgz
 pnpm --dir registry test
 ```
 
