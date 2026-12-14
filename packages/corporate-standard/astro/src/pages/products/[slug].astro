@@ -47,7 +47,7 @@ const jsonLd = product ? buildProductJsonLd(product, { siteUrl, mediaBaseUrl, ur
             class="mb-10 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
             href={localizePath("/products", locale)}
           >
-            <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" /> {t.backToProducts}
+            <ArrowLeft size={14} stroke-width={1.75} aria-hidden="true" /> {t.backToProducts}
           </a>
 
           <div class:list={["grid grid-cols-1 items-center gap-10 lg:gap-16", product.coverImage ? "lg:grid-cols-2" : "max-w-3xl"]}>
@@ -60,15 +60,15 @@ const jsonLd = product ? buildProductJsonLd(product, { siteUrl, mediaBaseUrl, ur
               {product.sku && <div class="mb-7 font-mono text-xs tracking-wider text-muted">{product.sku}</div>}
               {capabilities.commerce ? (
                 <a class="button button-primary" href={localizePath("/cart", locale)} data-testid="primary-cta">
-                  {t.addToCart} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t.addToCart} <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
                 </a>
               ) : capabilities.leadForm ? (
                 <a class="button button-primary" href="#inquiry" data-testid="primary-cta">
-                  {t.requestQuote} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t.requestQuote} <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
                 </a>
               ) : (
                 <a class="button button-primary" href={localizePath("/contact", locale)} data-testid="primary-cta">
-                  {t.contactUs} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t.contactUs} <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
                 </a>
               )}
             </div>

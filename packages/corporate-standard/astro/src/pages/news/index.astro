@@ -47,7 +47,7 @@ const pageSuffix = pagination.page > 1 ? t.pageSuffix(pagination.page) : "";
           <h2 class="mt-0 mb-3 text-2xl font-semibold text-ink">{t.pageNotFoundTitle}</h2>
           <p class="mt-0 mb-7 text-sm text-muted">{t.newsOutOfRange}</p>
           <a class="button button-primary" href={localizePath("/news", locale)}>
-            {t.backToNews} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            {t.backToNews} <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
           </a>
         </div>
       ) : (
@@ -86,7 +86,7 @@ const pageSuffix = pagination.page > 1 ? t.pageSuffix(pagination.page) : "";
                     <p class="mt-0 mb-6 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
                     <footer class="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs font-semibold text-ink">
                       <span>{t.readMore}</span>
-                      <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                      <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" />
                     </footer>
                   </div>
                 </article>

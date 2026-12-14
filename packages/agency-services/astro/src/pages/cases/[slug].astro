@@ -26,7 +26,7 @@ const capabilities = getCapabilities(siteConfig);
         class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
         href={localizePath("/cases", locale)}
       >
-        <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.backToCases}
+        <ArrowLeft size={15} stroke-width={1.75} aria-hidden="true" /> {t.backToCases}
       </a>
       {(item.client || item.industry) && (
         <p class="eyebrow">
@@ -44,7 +44,7 @@ const capabilities = getCapabilities(siteConfig);
           <ul class="m-0 flex list-none flex-col gap-2.5 p-0 text-sm text-ink/90">
             {item.metrics.map((m: string) => (
               <li class="flex items-start gap-2.5">
-                <Check size={16} strokeWidth={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
+                <Check size={16} stroke-width={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
                 <span>{m}</span>
               </li>
             ))}

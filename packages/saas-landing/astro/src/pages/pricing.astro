@@ -52,7 +52,7 @@ const capabilities = getCapabilities(siteConfig);
               <ul class="mt-0 mb-8 flex list-none flex-col gap-2.5 border-t border-line/70 pt-5 p-0 text-sm text-ink/90">
                 {plan.features.map((f) => (
                   <li class="flex items-start gap-2">
-                    <Check size={16} strokeWidth={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
+                    <Check size={16} stroke-width={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -66,7 +66,7 @@ const capabilities = getCapabilities(siteConfig);
               href={localizePath(plan.ctaHref || "/contact", locale)}
             >
               {plan.ctaLabel || t.inquireNow}
-              <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+              <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" />
             </a>
           </article>
         ))}
@@ -83,7 +83,7 @@ const capabilities = getCapabilities(siteConfig);
                   <span>{item.title}</span>
                   <Plus
                     size={18}
-                    strokeWidth={1.75}
+                    stroke-width={1.75}
                     aria-hidden="true"
                     class="shrink-0 text-accent-strong transition-transform duration-200 group-open:rotate-45"
                   />

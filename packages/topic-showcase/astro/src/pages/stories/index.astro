@@ -1,12 +1,12 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ContactCta from "../components/ContactCta.astro";
-import Pagination from "../components/Pagination.astro";
-import StoryCard from "../components/StoryCard.astro";
-import type { Story } from "../klozon-types";
-import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
-import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
-import { parsePage } from "../lib/pagination";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import StoryCard from "../../components/StoryCard.astro";
+import type { Story } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+import { parsePage } from "../../lib/pagination";
 
 const klz = getKlozonClient();
 const locale = getLocale(Astro.locals);
@@ -29,7 +29,8 @@ const [siteConfig, storiesRes] = await Promise.all([
 
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const stories = localizeList(storiesRes.data as Story[], locale);
+const stories = localizeList(storiesRes.data as unknown as Story[], locale);
+const pagination = storiesRes.meta?.pagination ?? { page, pageSize, total: stories.length, pageCount: 1 };
 const categories = [...new Set(stories.map((item) => item.category).filter(Boolean))] as string[];
 const basePath = activeCategory ? `/stories?category=${encodeURIComponent(activeCategory)}` : "/stories";
 ---
@@ -85,9 +86,7 @@ const basePath = activeCategory ? `/stories?category=${encodeURIComponent(active
               <StoryCard story={story} index={(page - 1) * pageSize + index} />
             ))}
           </div>
-          {storiesRes.pagination && (
-            <Pagination basePath={basePath} pagination={storiesRes.pagination} label={t.footerStories} />
-          )}
+          <Pagination basePath={basePath} pagination={pagination} label={t.footerStories} />
         </>
       ) : (
         <p class="empty-state">{t.emptyStories}</p>

@@ -20,7 +20,7 @@ const href = buildLocaleSwitchHref(Astro.url, targetLocale, Astro.locals);
   data-target-locale={targetLocale}
   aria-live="polite"
 >
-  <Globe size={14} strokeWidth={1.7} aria-hidden="true" class="shrink-0 text-muted" />
+  <Globe size={14} stroke-width={1.7} aria-hidden="true" class="shrink-0 text-muted" />
   <span class="truncate text-muted">{t.bannerText}</span>
   <a class="shrink-0 font-semibold text-accent-strong underline underline-offset-2 hover:text-accent" href={href} hreflang={targetLocale}>
     {t.bannerAction}
@@ -31,7 +31,7 @@ const href = buildLocaleSwitchHref(Astro.url, targetLocale, Astro.locals);
     aria-label={t.bannerDismissAria}
     data-dismiss
   >
-    <X size={13} strokeWidth={1.8} aria-hidden="true" />
+    <X size={13} stroke-width={1.8} aria-hidden="true" />
   </button>
 </aside>
 

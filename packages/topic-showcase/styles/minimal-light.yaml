@@ -19,9 +19,9 @@ tokens:
     sans: 'Inter, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif'
     mono: '"SFMono-Regular", Consolas, "Liberation Mono", monospace'
   radius:
-    small: 0
-    medium: 0
-    large: 0
+    small: "0px"
+    medium: "0px"
+    large: "0px"
   spacing:
     unit: 0.25rem
     container: 6rem
