@@ -50,8 +50,56 @@ export function localizePath(path: string, locale: Locale): string {
   return normalized === "/" ? prefix : `${prefix}${normalized}`;
 }
 
-export function localizeNav<T extends { href: string }>(items: T[], locale: Locale): T[] {
-  return items.map((item) => ({ ...item, href: localizePath(item.href, locale) }));
+const PRESET_NAV_LABELS: Record<string, Record<Locale, string>> = {
+  "Home": { "zh-CN": "首页", en: "Home" },
+  "首页": { "zh-CN": "首页", en: "Home" },
+  "专题首页": { "zh-CN": "专题首页", en: "Home" },
+  "Products": { "zh-CN": "产品中心", en: "Products" },
+  "Shop": { "zh-CN": "商店", en: "Shop" },
+  "Catalog": { "zh-CN": "产品目录", en: "Catalog" },
+  "News": { "zh-CN": "新闻动态", en: "News" },
+  "Journal": { "zh-CN": "品牌志", en: "Journal" },
+  "Bulletins": { "zh-CN": "公告通知", en: "Bulletins" },
+  "Cart": { "zh-CN": "购物车", en: "Cart" },
+  "Account": { "zh-CN": "账户", en: "Account" },
+  "Portal": { "zh-CN": "会员中心", en: "Portal" },
+  "Orders": { "zh-CN": "我的订单", en: "Orders" },
+  "Member Account": { "zh-CN": "会员账户", en: "Member Account" },
+  "About": { "zh-CN": "关于我们", en: "About" },
+  "Contact": { "zh-CN": "联系我们", en: "Contact" },
+  "Features": { "zh-CN": "核心功能", en: "Features" },
+  "Pricing": { "zh-CN": "定价方案", en: "Pricing" },
+  "Changelog": { "zh-CN": "更新日志", en: "Changelog" },
+  "Docs": { "zh-CN": "文档", en: "Docs" },
+  "Blog": { "zh-CN": "博客", en: "Blog" },
+  "Feedback": { "zh-CN": "意见反馈", en: "Feedback" },
+  "Services": { "zh-CN": "专业服务", en: "Services" },
+  "Case Studies": { "zh-CN": "客户案例", en: "Case Studies" },
+  "Team": { "zh-CN": "顾问团队", en: "Team" },
+  "Consult": { "zh-CN": "预约咨询", en: "Consult" },
+  "深度内容": { "zh-CN": "深度内容", en: "Stories" },
+  "核心亮点": { "zh-CN": "核心亮点", en: "Highlights" },
+  "关于专题": { "zh-CN": "关于专题", en: "About" },
+  "合作联系": { "zh-CN": "合作联系", en: "Contact" },
+  "Privacy Policy": { "zh-CN": "隐私政策", en: "Privacy Policy" },
+  "隐私政策": { "zh-CN": "隐私政策", en: "Privacy Policy" },
+  "Terms of Service": { "zh-CN": "服务条款", en: "Terms of Service" },
+  "服务条款": { "zh-CN": "服务条款", en: "Terms of Service" },
+};
+
+export function localizeNav<T extends { href: string; label?: string; i18n?: Record<string, { label?: string }> }>(
+  items: T[],
+  locale: Locale,
+): T[] {
+  return items.map((item) => {
+    const custom = item.i18n?.[locale]?.label;
+    const preset = item.label ? PRESET_NAV_LABELS[item.label]?.[locale] : undefined;
+    return {
+      ...item,
+      href: localizePath(item.href, locale),
+      ...(item.label !== undefined ? { label: custom || preset || item.label } : {}),
+    };
+  });
 }
 
 export function getLocale(locals?: Partial<App.Locals>): Locale {
