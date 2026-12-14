@@ -3,6 +3,7 @@ import type { SiteConfig } from "../klozon-types";
 import { Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
 import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import LocaleBanner from "../components/LocaleBanner.astro";
 import { getBasePath, getDefaultLocale, getLocale, getMessages, localizeNav, localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
 import { getBrandName, getCapabilities, getNav, getSiteUrl } from "../lib/klozon";
 import "../styles/global.css";
@@ -49,6 +50,7 @@ function isCurrent(href: string) {
   </head>
   <body>
     <a class="skip-link" href="#content">{t.skipToContent}</a>
+    <LocaleBanner locale={locale} />
     <header class="site-header is-wide">
       <div class="container header-inner">
         <Brand siteConfig={siteConfig} />
