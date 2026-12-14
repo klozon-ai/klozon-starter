@@ -4,6 +4,7 @@ import { ArrowUpRight, Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
 import LanguageSwitcher from "../components/LanguageSwitcher.astro";
 import LocaleBanner from "../components/LocaleBanner.astro";
+import MobileNavDrawer from "../components/MobileNavDrawer.astro";
 import { getBasePath, getDefaultLocale, getLocale, getMessages, localizeNav, localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
 import { getBrandName, getCapabilities, getNav, getSiteUrl } from "../lib/klozon";
 import "../styles/global.css";
@@ -37,6 +38,12 @@ function isCurrent(href: string) {
   const homePath = localizePath("/", locale);
   return href === homePath ? Astro.url.pathname === homePath || basePath === "/" : Astro.url.pathname.startsWith(href);
 }
+
+const mobileNavItems = nav.map((item) => ({
+  label: item.label,
+  href: item.href,
+  active: isCurrent(item.href),
+}));
 ---
 
 <!doctype html>
@@ -68,24 +75,13 @@ function isCurrent(href: string) {
         { "is-overlay": overlayHeader },
       ]}
     >
-      <div class="container header-inner flex h-[72px] items-center justify-between gap-4 lg:gap-6">
-        <div class="shrink-0">
+      <div class="container header-inner flex h-[72px] items-center justify-between gap-3 lg:gap-6">
+        <div class="brand-wrap shrink-0">
           <Brand siteConfig={siteConfig} />
         </div>
 
-        <nav class="flex shrink-0 items-center" aria-label={t.mainNavLabel}>
-          <button
-            class="menu-button hidden h-10 items-center gap-2 rounded-full border border-line/90 px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface"
-            type="button"
-            popovertarget="site-menu"
-            aria-controls="site-menu"
-          >
-            <span>{t.menu}</span>
-            <Menu size={18} stroke-width={1.65} aria-hidden="true" />
-          </button>
-
+        <nav class="site-nav flex shrink-0 items-center" aria-label={t.mainNavLabel}>
           <ul
-            id="site-menu"
             class:list={[
               "site-menu m-0 flex list-none items-center p-0",
               isDenseNav ? "gap-0.5 xl:gap-1" : "gap-1 lg:gap-1.5",
@@ -111,18 +107,10 @@ function isCurrent(href: string) {
                 </li>
               );
             })}
-            {capabilities.leadForm && (
-              <li class="mobile-cta-item hidden pt-2 mt-2 border-t border-line/80">
-                <a class="button button-primary w-full justify-center" href={localizePath("/contact", locale)}>
-                  {t.contactPartner}
-                  <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" />
-                </a>
-              </li>
-            )}
           </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-2.5">
+        <div class="flex shrink-0 items-center gap-2">
           <LanguageSwitcher locale={locale} />
           {capabilities.leadForm && (
             <a
@@ -138,9 +126,27 @@ function isCurrent(href: string) {
               />
             </a>
           )}
+          <button
+            class="menu-button hidden h-9 w-9 items-center justify-center rounded-full border border-line/90 text-ink transition-colors duration-150 hover:bg-surface"
+            type="button"
+            aria-label={t.menu}
+            aria-controls="mobile-nav-drawer"
+            aria-expanded="false"
+            data-mobile-nav-open
+          >
+            <Menu size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </header>
+
+    <MobileNavDrawer
+      siteConfig={siteConfig}
+      locale={locale}
+      items={mobileNavItems}
+      ctaLabel={capabilities.leadForm ? t.contactPartner : undefined}
+      ctaHref={capabilities.leadForm ? localizePath("/contact", locale) : undefined}
+    />
 
     <main id="content" tabindex="-1"><slot /></main>
 
@@ -180,23 +186,38 @@ function isCurrent(href: string) {
     <script>
       const header = document.querySelector(".site-header");
       const inner = document.querySelector(".header-inner");
-      const menu = document.querySelector("#site-menu");
-      if (header instanceof HTMLElement && inner instanceof HTMLElement && menu instanceof HTMLElement) {
-        const isPopoverOpen = () => {
-          try { return menu.hasAttribute("popover") && menu.matches(":popover-open"); }
-          catch { return false; }
+      const drawer = document.querySelector("#mobile-nav-drawer");
+      const openBtn = document.querySelector("[data-mobile-nav-open]");
+      const closeBtn = document.querySelector("[data-mobile-nav-close]");
+
+      if (header instanceof HTMLElement && inner instanceof HTMLElement) {
+        const setDrawerOpen = (open: boolean) => {
+          if (!(drawer instanceof HTMLElement)) return;
+          drawer.dataset.open = open ? "true" : "false";
+          drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          openBtn?.setAttribute("aria-expanded", open ? "true" : "false");
+          document.body.style.overflow = open ? "hidden" : "";
+          if (open && closeBtn instanceof HTMLElement) closeBtn.focus();
+          else if (!open && openBtn instanceof HTMLElement) openBtn.focus();
         };
+
+        openBtn?.addEventListener("click", () => setDrawerOpen(true));
+        closeBtn?.addEventListener("click", () => setDrawerOpen(false));
+        drawer?.querySelectorAll("[data-mobile-nav-link]").forEach((el) => {
+          el.addEventListener("click", () => setDrawerOpen(false));
+        });
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && drawer instanceof HTMLElement && drawer.dataset.open === "true") {
+            setDrawerOpen(false);
+          }
+        });
+
         const updateNavigation = () => {
-          const wasOpen = isPopoverOpen();
-          if (wasOpen) menu.hidePopover();
-          // Remove popover before measuring so UA popover styles do not skew scrollWidth.
-          menu.removeAttribute("popover");
           header.classList.add("is-wide", "is-measuring");
           const wide = inner.scrollWidth <= inner.clientWidth;
           header.classList.toggle("is-wide", wide);
-          if (!wide) {
-            menu.setAttribute("popover", "auto");
-            if (wasOpen) menu.showPopover();
+          if (wide && drawer instanceof HTMLElement && drawer.dataset.open === "true") {
+            setDrawerOpen(false);
           }
           requestAnimationFrame(() => header.classList.remove("is-measuring"));
         };
@@ -248,45 +269,10 @@ function isCurrent(href: string) {
     box-shadow: 0 1px 12px var(--shadow-overlay);
   }
 
-  /* Native popover anchor positioning when navigation overflows */
-  .menu-button { anchor-name: --menu-button; }
+  /* Responsive overflow switch between desktop nav and mobile drawer trigger */
+  .site-header:not(.is-wide) .brand-wrap { min-width: 0; flex-shrink: 1; }
+  .site-header:not(.is-wide) .site-nav,
   .site-header:not(.is-wide) .header-cta { display: none; }
   .site-header:not(.is-wide) .menu-button { display: inline-flex; }
-  .site-header:not(.is-wide) .site-menu { display: none; }
-  .site-header:not(.is-wide) .mobile-cta-item { display: block; }
-  .site-header:not(.is-wide) .site-menu:popover-open {
-    position: fixed;
-    inset: auto 1rem auto auto;
-    inset-block-start: anchor(--menu-button bottom);
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.25rem;
-    inline-size: min(20rem, calc(100dvw - 2rem));
-    max-block-size: calc(100dvh - 6rem);
-    margin-block-start: 0.5rem;
-    padding: 0.65rem;
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--paper) 96%, transparent);
-    backdrop-filter: blur(16px);
-    color: var(--ink);
-    box-shadow: 0 18px 40px var(--shadow-overlay);
-    overflow: auto;
-  }
-  .site-header:not(.is-wide) .site-menu:popover-open a:not(.button) {
-    display: flex;
-    width: 100%;
-    padding: 0.65rem 0.9rem;
-    border-radius: 0.65rem;
-    color: var(--muted);
-    background: transparent;
-  }
-  .site-header:not(.is-wide) .site-menu:popover-open a:not(.button):hover,
-  .site-header:not(.is-wide) .site-menu:popover-open a[aria-current="page"] {
-    color: var(--ink);
-    background: var(--surface-subtle);
-  }
   .is-measuring * { transition: none !important; }
-  @supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
 </style>

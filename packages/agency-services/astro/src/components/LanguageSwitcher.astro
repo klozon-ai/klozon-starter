@@ -4,9 +4,11 @@ import { buildLocaleSwitchHref, getAlternateLocale, getLocale, getMessages, type
 
 interface Props {
   locale?: Locale;
+  withTestId?: boolean;
 }
 
 const locale = Astro.props.locale ?? getLocale(Astro.locals);
+const withTestId = Astro.props.withTestId ?? true;
 const targetLocale = getAlternateLocale(locale);
 const t = getMessages(locale);
 const href = buildLocaleSwitchHref(Astro.url, targetLocale, Astro.locals);
@@ -17,7 +19,7 @@ const href = buildLocaleSwitchHref(Astro.url, targetLocale, Astro.locals);
   href={href}
   hreflang={targetLocale}
   aria-label={t.switchToAria}
-  data-testid="lang-switch"
+  data-testid={withTestId ? "lang-switch" : undefined}
 >
   <Globe size={14} stroke-width={1.7} aria-hidden="true" class="shrink-0 opacity-80" />
   <span>{t.switchToLabel}</span>
