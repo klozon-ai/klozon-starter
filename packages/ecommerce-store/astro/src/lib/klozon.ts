@@ -117,6 +117,8 @@ export function getNav(siteConfig: SiteConfig, key: "headerNav" | "footerNav"): 
 }
 
 export function getMediaUrl(key?: string | null): string {
+  if (!key) return "";
+  if (key.startsWith("/") || /^https?:\/\//i.test(key)) return key;
   return getKlozonClient().mediaUrl(key);
 }
 
