@@ -6,12 +6,18 @@ import Pagination from "../../components/Pagination.astro";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getMediaUrl, getSiteUrl } from "../../lib/klozon";
 import { formatDate, getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
 import { parsePage } from "../../lib/pagination";
+
 const pageSize = 4;
 const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const requestedPage = parsePage(Astro.url.searchParams.get("page"));
 if (requestedPage === null) Astro.response.status = 404;
-const [siteConfig, articles] = await Promise.all([fetchSiteConfig(locale), requestedPage === null ? Promise.resolve(null) : getKlozonClient().list("news", { fields: ["slug", "title", "summary", "category", "coverImage", "published_at", "i18n"], page: requestedPage, pageSize, sort: "-published_at", fallback: [] })]);
+const [siteConfig, articles] = await Promise.all([
+  fetchSiteConfig(locale),
+  requestedPage === null
+    ? Promise.resolve(null)
+    : getKlozonClient().list("news", { fields: ["slug", "title", "summary", "category", "coverImage", "published_at", "i18n"], page: requestedPage, pageSize, sort: "-published_at", fallback: [] }),
+]);
 const localizedArticles = articles ? localizeList(articles.data, locale) : [];
 const brandName = getBrandName(siteConfig);
 const pagination = articles?.meta?.pagination ?? { page: 1, pageSize, total: 0, pageCount: 0 };
@@ -19,11 +25,80 @@ const isOutOfRange = requestedPage === null || (pagination.pageCount > 0 && pagi
 if (isOutOfRange) Astro.response.status = 404;
 const pageSuffix = pagination.page > 1 ? t.pageSuffix(pagination.page) : "";
 ---
-<BaseLayout title={`${t.newsInsights}${pageSuffix} | ${brandName}`} description={t.newsDescription(brandName)} canonical={`${getSiteUrl(Astro.url)}${localizePath("/news", locale)}${pagination.page > 1 ? `?page=${pagination.page}` : ""}`} siteConfig={siteConfig}>
-  <section class="page-hero"><div class="container"><p class="eyebrow">NEWS & INSIGHTS</p><h1>{t.newsHeading}</h1><p>{t.newsIntro}</p></div></section>
-  <section class="news-index"><div class="container">{isOutOfRange ? <div class="empty-page"><h2>{t.pageNotFoundTitle}</h2><p>{t.newsOutOfRange}</p><a class="button button-primary" href={localizePath("/news", locale)}>{t.backToNews} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a></div> : <>{localizedArticles.length > 0 ? <div class="news-grid">{localizedArticles.map((article, index) => <article class="news-card">{article.coverImage && <div class="news-image"><img src={getMediaUrl(article.coverImage)} alt="" width="800" height="600" loading={index === 0 && pagination.page === 1 ? "eager" : "lazy"} fetchpriority={index === 0 && pagination.page === 1 ? "high" : undefined} />{article.category && <span>{article.category}</span>}</div>}<p class="news-date">{article.published_at ? formatDate(article.published_at, locale, "short") : "LATEST NEWS"}</p><h2><a class="card-link" href={localizePath(`/news/${article.slug}`, locale)}>{article.title}</a></h2><p>{article.summary}</p><footer>{t.readMore} <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></footer></article>)}</div> : <p class="empty-state">{t.emptyNews}</p>}<Pagination basePath="/news" pagination={pagination} label={t.newsPaginationLabel} /></>}</div></section>
+
+<BaseLayout
+  title={`${t.newsInsights}${pageSuffix} | ${brandName}`}
+  description={t.newsDescription(brandName)}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath("/news", locale)}${pagination.page > 1 ? `?page=${pagination.page}` : ""}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">NEWS & INSIGHTS</p>
+      <h1>{t.newsHeading}</h1>
+      <p>{t.newsIntro}</p>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      {isOutOfRange ? (
+        <div class="max-w-xl py-10">
+          <h2 class="mt-0 mb-3 text-2xl font-semibold text-ink">{t.pageNotFoundTitle}</h2>
+          <p class="mt-0 mb-7 text-sm text-muted">{t.newsOutOfRange}</p>
+          <a class="button button-primary" href={localizePath("/news", locale)}>
+            {t.backToNews} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      ) : (
+        <>
+          {localizedArticles.length > 0 ? (
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+              {localizedArticles.map((article, index) => (
+                <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-line/85 bg-card transition-all duration-200 hover:border-line-strong/70 hover:shadow-md focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">
+                  {article.coverImage && (
+                    <div class="relative aspect-16/10 overflow-hidden bg-media">
+                      <img
+                        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        src={getMediaUrl(article.coverImage)}
+                        alt=""
+                        width="800"
+                        height="600"
+                        loading={index === 0 && pagination.page === 1 ? "eager" : "lazy"}
+                        fetchpriority={index === 0 && pagination.page === 1 ? "high" : undefined}
+                      />
+                      {article.category && (
+                        <span class="absolute top-3.5 left-3.5 rounded-full bg-paper/90 px-3 py-1 font-mono text-[0.7rem] font-medium text-ink backdrop-blur-xs">
+                          {article.category}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div class="flex flex-1 flex-col p-6">
+                    <p class="mt-0 mb-2 font-mono text-xs text-muted">
+                      {article.published_at ? formatDate(article.published_at, locale, "short") : "LATEST NEWS"}
+                    </p>
+                    <h2 class="mt-0 mb-3 text-xl font-semibold tracking-tight leading-snug text-ink transition-colors group-hover:text-accent-strong">
+                      <a class="after:absolute after:inset-0 focus-visible:outline-none" href={localizePath(`/news/${article.slug}`, locale)}>
+                        {article.title}
+                      </a>
+                    </h2>
+                    <p class="mt-0 mb-6 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
+                    <footer class="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs font-semibold text-ink">
+                      <span>{t.readMore}</span>
+                      <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                    </footer>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p class="empty-state">{t.emptyNews}</p>
+          )}
+          <Pagination basePath="/news" pagination={pagination} label={t.newsPaginationLabel} />
+        </>
+      )}
+    </div>
+  </section>
   <ContactCta siteConfig={siteConfig} />
 </BaseLayout>
-<style>
-.news-index{padding:var(--space-3xl) 0 var(--space-4xl)}.news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3xl) var(--space-2xl)}.news-card{position:relative}.news-image{position:relative;aspect-ratio:4/2.7;overflow:hidden;border-radius:var(--radius-medium)}.news-image img{width:100%;height:100%;object-fit:cover;transition:transform 400ms}.news-image>span{position:absolute;bottom:0;left:0;background:var(--paper);padding:var(--space-sm) var(--space-md);font-size:.7rem}.news-date{margin:var(--space-lg) 0 var(--space-sm);color:var(--muted);font:.65rem var(--mono)}h2{font-size:1.65rem;line-height:1.4;letter-spacing:-.035em;margin:0 0 var(--space-md);font-weight:500}.news-card>p:not(.news-date){color:var(--muted);font-size:.9rem}.news-card footer{display:flex;align-items:center;justify-content:space-between;padding-top:var(--space-md);border-top:1px solid var(--line);font-size:.8rem}.card-link::after{content:"";position:absolute;inset:0}.news-card:has(.card-link:hover) img{transform:scale(1.035)}.news-card:has(.card-link:focus-visible){outline:3px solid var(--orange);outline-offset:var(--space-sm)}.card-link:focus-visible{outline:none}.empty-page{padding:var(--space-2xl) 0;max-width:600px}.empty-page h2{font-size:2rem;font-weight:500}.empty-page p{color:var(--muted);margin-bottom:var(--space-xl)}@media(max-width:700px){.news-grid{grid-template-columns:1fr}.news-index{padding:var(--space-2xl) 0 var(--space-3xl)}}
-</style>

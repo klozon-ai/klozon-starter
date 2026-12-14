@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import { klozon } from "@klozon/astro";
 import node from "@astrojs/node";
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   output: "server",
@@ -13,6 +14,7 @@ export default defineConfig({
     },
   },
   vite: {
+    plugins: [tailwindcss()],
     define: {
       "import.meta.env.PUBLIC_SITE_URL": JSON.stringify(process.env.PUBLIC_SITE_URL ?? ""),
       "import.meta.env.PUBLIC_DEFAULT_LOCALE": JSON.stringify(

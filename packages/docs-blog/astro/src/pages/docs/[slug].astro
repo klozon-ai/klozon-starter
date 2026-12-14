@@ -22,33 +22,46 @@ const brand = getBrandName(siteConfig);
 ---
 
 <BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/docs/${doc.slug}`, locale)}`} siteConfig={siteConfig}>
-  <div class="container docs-layout">
-    <aside class="sidebar">
-      <a class="back" href={localizePath("/docs", locale)}><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.docsHome}</a>
-      <ul>
-        {allDocs.map((item: DocPage) => (
-          <li><a href={localizePath(`/docs/${item.slug}`, locale)} aria-current={item.slug === doc.slug ? "page" : undefined}>{item.title}</a></li>
-        ))}
+  <div class="container grid grid-cols-1 items-start gap-10 py-12 md:grid-cols-[240px_1fr] md:gap-14 md:py-16">
+    <aside class="md:sticky md:top-24 md:border-r md:border-line/80 md:pr-6">
+      <a
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
+        href={localizePath("/docs", locale)}
+      >
+        <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" /> {t.docsHome}
+      </a>
+      <ul class="mt-5 mb-0 flex list-none flex-col gap-1 p-0">
+        {allDocs.map((item: DocPage) => {
+          const active = item.slug === doc.slug;
+          return (
+            <li>
+              <a
+                class:list={[
+                  "block rounded-lg px-3 py-2 text-sm transition-colors duration-150",
+                  active
+                    ? "bg-accent-soft/70 font-semibold text-accent-strong"
+                    : "text-muted hover:bg-surface hover:text-ink",
+                ]}
+                href={localizePath(`/docs/${item.slug}`, locale)}
+                aria-current={active ? "page" : undefined}
+              >
+                {item.title}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </aside>
-    <article class="content">
-      {doc.section && <p class="section-label">{doc.section}</p>}
-      <h1>{doc.title}</h1>
-      {doc.summary && <p class="summary">{doc.summary}</p>}
-      {paragraphs(doc.body).map((p) => <p>{p}</p>)}
+
+    <article class="min-w-0 max-w-3xl">
+      {doc.section && <p class="eyebrow">{doc.section}</p>}
+      <h1 class="mt-4 mb-4 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-4xl lg:text-5xl">
+        {doc.title}
+      </h1>
+      {doc.summary && <p class="mt-0 mb-8 text-base leading-relaxed text-muted sm:text-lg">{doc.summary}</p>}
+      <div class="prose border-t border-line/80 pt-8">
+        {paragraphs(doc.body).map((p) => <p>{p}</p>)}
+      </div>
     </article>
   </div>
 </BaseLayout>
-
-<style>
-  .docs-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-2xl); padding-block: var(--space-3xl); align-items: start; }
-  .sidebar { position: sticky; top: 5.5rem; }
-  .back { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); transition: color 160ms ease; }
-  .back:hover { color: var(--ink); }
-  .sidebar ul { list-style: none; padding: 0; margin: var(--space-md) 0 0; }
-  .sidebar li { margin-block: 0.4rem; }
-  .sidebar a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
-  .section-label { color: var(--color-accent); font-size: 0.85rem; }
-  .summary { color: var(--muted); font-size: 1.05rem; }
-  @media (max-width: 768px) { .docs-layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
-</style>

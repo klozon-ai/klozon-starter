@@ -35,7 +35,7 @@ const failed = Astro.url.searchParams.get("error") === "1";
         <p class="eyebrow">404 / NOT FOUND</p>
         <h1>{t.notFoundTitle}</h1>
         <p>{t.notFoundText}</p>
-        <div class="not-found-actions">
+        <div class="mt-8">
           <a class="button button-primary" href={localizePath("/", locale)}>
             {t.backToTopicHome} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
@@ -54,12 +54,14 @@ const failed = Astro.url.searchParams.get("error") === "1";
         </div>
       </section>
       {page.template === "contact" ? (
-        <section class="contact-section">
-          <div class="container contact-grid">
-            <div class="contact-copy">
+        <section class="py-16 md:py-24">
+          <div class="container grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+            <div>
               <p class="eyebrow">GET IN TOUCH</p>
-              <h2>{t.contactHeadingLines[0]}<br />{t.contactHeadingLines[1]}</h2>
-              <div class="prose">
+              <h2 class="mt-4 mb-5 text-3xl font-semibold tracking-tight leading-snug text-ink sm:text-4xl">
+                {t.contactHeadingLines[0]}<br />{t.contactHeadingLines[1]}
+              </h2>
+              <div class="prose text-muted">
                 {paragraphs(page.body).map((paragraph) => <p>{paragraph}</p>)}
               </div>
             </div>
@@ -73,11 +75,18 @@ const failed = Astro.url.searchParams.get("error") === "1";
       ) : (
         <>
           {page.coverImage && (
-            <div class="container">
-              <img class="page-cover" src={getMediaUrl(page.coverImage)} alt={page.title} width="1200" height="750" fetchpriority="high" />
+            <div class="container mt-12">
+              <img
+                class="max-h-[540px] w-full rounded-2xl object-cover"
+                src={getMediaUrl(page.coverImage)}
+                alt={page.title}
+                width="1200"
+                height="750"
+                fetchpriority="high"
+              />
             </div>
           )}
-          <section class="page-body">
+          <section class="py-14 md:py-20">
             <div class="container">
               <div class="prose">
                 {paragraphs(page.body).map((paragraph) => <p>{paragraph}</p>)}
@@ -90,18 +99,3 @@ const failed = Astro.url.searchParams.get("error") === "1";
   )}
   {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
 </BaseLayout>
-
-<style>
-  .not-found-actions { margin-top: var(--space-xl); }
-  .contact-section { padding: var(--space-4xl) 0; }
-  .contact-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: var(--space-4xl); align-items: start; }
-  .contact-copy h2 { font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem); font-weight: 600; line-height: 1.3; letter-spacing: -0.035em; }
-  .contact-copy .prose { color: var(--muted); font-size: 1rem; }
-  .page-cover { width: 100%; max-height: 550px; object-fit: cover; margin-top: var(--space-3xl); border-radius: var(--radius-small); }
-  .page-body { padding: var(--space-3xl) 0 var(--space-4xl); }
-  @media (max-width: 800px) {
-    .contact-section { padding: var(--space-3xl) 0; }
-    .contact-grid { grid-template-columns: 1fr; gap: var(--space-2xl); }
-    .page-body { padding: var(--space-2xl) 0 var(--space-3xl); }
-  }
-</style>

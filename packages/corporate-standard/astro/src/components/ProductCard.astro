@@ -4,38 +4,52 @@ import { ArrowRight } from "@lucide/astro";
 import { getLocale, getMessages, localizePath } from "../lib/i18n";
 import { getBrandName, getMediaUrl } from "../lib/klozon";
 
-interface Props { product: Product; siteConfig: SiteConfig; index?: number; }
+interface Props {
+  product: Product;
+  siteConfig: SiteConfig;
+  index?: number;
+}
+
 const { product, siteConfig, index = 0 } = Astro.props;
 const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const href = localizePath(`/products/${product.slug}`, locale);
 ---
 
-<article class="product-card">
-  <div class="product-media">
-    <span class="product-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-    {product.coverImage && <img src={getMediaUrl(product.coverImage)} alt={product.title} width="800" height="600" loading="lazy" />}
-    {product.category && <span class="product-category">{getBrandName(siteConfig)} / {product.category}</span>}
+<article class="group relative flex flex-col overflow-hidden rounded-2xl border border-line/85 bg-card transition-all duration-200 hover:border-line-strong/70 hover:shadow-md focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">
+  <div class="relative aspect-4/3 overflow-hidden bg-media">
+    <span class="absolute top-3.5 left-3.5 z-10 rounded-full bg-ink/75 px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-paper backdrop-blur-xs" aria-hidden="true">
+      {String(index + 1).padStart(2, "0")}
+    </span>
+    {product.coverImage && (
+      <img
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        src={getMediaUrl(product.coverImage)}
+        alt={product.title}
+        width="800"
+        height="600"
+        loading="lazy"
+      />
+    )}
+    {product.category && (
+      <span class="absolute right-0 bottom-0 left-0 bg-ink/80 px-4 py-2 font-mono text-[0.68rem] tracking-wider uppercase text-paper backdrop-blur-xs">
+        {getBrandName(siteConfig)} / {product.category}
+      </span>
+    )}
   </div>
-  <h3><a class="card-link" href={href}>{product.title}</a></h3>
-  <p>{product.summary}</p>
-  <footer>
-    <span>{t.viewProduct}</span>
-    <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
-  </footer>
+  <div class="flex flex-1 flex-col p-6">
+    <h3 class="mt-0 mb-2 text-xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
+      <a class="after:absolute after:inset-0 focus-visible:outline-none" href={href}>{product.title}</a>
+    </h3>
+    <p class="mt-0 mb-6 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{product.summary}</p>
+    <footer class="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs font-semibold text-ink">
+      <span>{t.viewProduct}</span>
+      <ArrowRight
+        size={16}
+        strokeWidth={1.75}
+        aria-hidden="true"
+        class="transition-transform duration-200 group-hover:translate-x-1"
+      />
+    </footer>
+  </div>
 </article>
-
-<style>
-  .product-card { container-type: inline-size; position: relative; border-top: 1px solid var(--line); padding-block-start: var(--space-lg); }
-  .product-media { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--surface-media); border-radius: var(--radius-medium); }
-  img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
-  .product-index { position: absolute; inset: var(--space-md) auto auto var(--space-md); z-index: 1; font: 0.75rem var(--mono); color: var(--text-on-dark); }
-  .product-category { position: absolute; inset: auto 0 0; padding: var(--space-sm) var(--space-md); background: var(--ink-overlay); color: var(--text-on-dark); font: 0.65rem var(--mono); letter-spacing: 0.08em; }
-  h3 { margin: var(--space-lg) 0 var(--space-sm); font-size: 1.55rem; letter-spacing: -0.04em; }
-  p { min-height: 3.4em; margin: 0; color: var(--muted); font-size: 0.94rem; }
-  footer { display: flex; align-items: center; justify-content: space-between; margin-block-start: var(--space-lg); font-size: 0.85rem; }
-  .card-link::after { content: ""; position: absolute; inset: 0; }
-  .product-card:has(.card-link:hover) img { transform: scale(1.04); }
-  .product-card:has(.card-link:focus-visible) { outline: 3px solid var(--orange); outline-offset: var(--space-sm); }
-  .card-link:focus-visible { outline: none; }
-</style>

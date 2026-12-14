@@ -12,29 +12,13 @@ const t = getMessages(locale);
 const href = buildLocaleSwitchHref(Astro.url, targetLocale, Astro.locals);
 ---
 
-<a class="lang-switch" href={href} hreflang={targetLocale} aria-label={t.switchToAria} data-testid="lang-switch">
-  <Globe size={15} strokeWidth={1.6} aria-hidden="true" />
+<a
+  class="lang-switch inline-flex h-9 items-center gap-1.5 rounded-full border border-line/90 px-3 text-xs font-medium leading-none text-muted transition-all duration-150 hover:border-line-strong hover:bg-surface hover:text-ink"
+  href={href}
+  hreflang={targetLocale}
+  aria-label={t.switchToAria}
+  data-testid="lang-switch"
+>
+  <Globe size={14} strokeWidth={1.7} aria-hidden="true" class="shrink-0 opacity-80" />
   <span>{t.switchToLabel}</span>
 </a>
-
-<style>
-  .lang-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 36px;
-    padding: 0 0.65rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-small);
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 500;
-    line-height: 1;
-    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
-  }
-  .lang-switch:hover {
-    color: var(--ink);
-    border-color: var(--ink);
-    background: var(--surface-subtle);
-  }
-</style>

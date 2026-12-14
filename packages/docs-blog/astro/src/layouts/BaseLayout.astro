@@ -15,6 +15,7 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   siteConfig: SiteConfig;
 }
+
 const { title, description, canonical, jsonLd, siteConfig } = Astro.props;
 const resolvedDescription = description ?? siteConfig.seoDefaultDescription;
 const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
@@ -28,6 +29,8 @@ const nav = localizeNav(getNav(siteConfig, "headerNav"), locale);
 const footerNav = localizeNav(getNav(siteConfig, "footerNav"), locale);
 const t = getMessages(locale);
 const resolvedCanonical = canonical ?? `${siteUrl}${localizePath(basePath, locale)}`;
+const isDenseNav = nav.length >= 6;
+
 function isCurrent(href: string) {
   const homePath = localizePath("/", locale);
   return href === homePath ? Astro.url.pathname === homePath || basePath === "/" : Astro.url.pathname.startsWith(href);
@@ -49,35 +52,98 @@ function isCurrent(href: string) {
     {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
   </head>
   <body>
-    <a class="skip-link" href="#content">{t.skipToContent}</a>
+    <a
+      class="fixed top-0 left-4 z-50 -translate-y-full rounded-b-lg bg-accent px-4 py-2 text-sm font-medium text-accent-text transition-transform focus:translate-y-0"
+      href="#content"
+    >
+      {t.skipToContent}
+    </a>
     <LocaleBanner locale={locale} />
-    <header class="site-header is-wide">
-      <div class="container header-inner">
-        <Brand siteConfig={siteConfig} />
-        <nav aria-label={t.mainNavLabel}>
-          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><span>{t.menu}</span><Menu size={20} strokeWidth={1.5} aria-hidden="true" /></button>
-          <ul id="site-menu" class="site-menu">
-            {nav.map((item) => <li><a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a></li>)}
+
+    <header class="site-header is-wide sticky top-0 z-30 border-b border-line/80 bg-paper/88 backdrop-blur-md transition-all duration-200">
+      <div class="container header-inner flex h-[72px] items-center justify-between gap-4 lg:gap-6">
+        <div class="shrink-0">
+          <Brand siteConfig={siteConfig} />
+        </div>
+
+        <nav class="flex shrink-0 items-center" aria-label={t.mainNavLabel}>
+          <button
+            class="menu-button hidden h-10 items-center gap-2 rounded-full border border-line/90 px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface"
+            type="button"
+            popovertarget="site-menu"
+            aria-controls="site-menu"
+          >
+            <span>{t.menu}</span>
+            <Menu size={18} strokeWidth={1.65} aria-hidden="true" />
+          </button>
+
+          <ul
+            id="site-menu"
+            class:list={[
+              "site-menu m-0 flex list-none items-center p-0",
+              isDenseNav ? "gap-0.5 xl:gap-1" : "gap-1 lg:gap-1.5",
+            ]}
+          >
+            {nav.map((item) => {
+              const active = isCurrent(item.href);
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    class:list={[
+                      "inline-flex items-center whitespace-nowrap rounded-full font-medium transition-colors duration-150",
+                      isDenseNav ? "px-2.5 py-1.5 text-[13.5px] xl:px-3" : "px-3.5 py-2 text-sm",
+                      active ? "bg-surface text-ink" : "text-muted hover:bg-surface/80 hover:text-ink",
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
-        <div class="header-actions">
+
+        <div class="flex shrink-0 items-center gap-2.5">
           <LanguageSwitcher locale={locale} />
         </div>
       </div>
     </header>
+
     <main id="content" tabindex="-1"><slot /></main>
-    <footer class="site-footer">
-      <div class="container footer-grid">
-        <div><Brand siteConfig={siteConfig} /><p>{siteConfig.seoDefaultDescription}</p></div>
-        <div><h2>{t.footerReadHeading}</h2><a href={localizePath("/docs", locale)}>{t.footerDocs}</a><a href={localizePath("/blog", locale)}>{t.footerBlog}</a></div>
-        {capabilities.leadForm && <div><h2>{t.footerFeedbackHeading}</h2><a href={localizePath("/contact", locale)}>{t.footerFeedbackLink}</a></div>}
+
+    <footer class="border-t border-line/80 bg-surface pt-16 pb-8">
+      <div class="container grid grid-cols-1 gap-10 md:grid-cols-[2fr_1fr_1fr] md:gap-12">
+        <div>
+          <Brand siteConfig={siteConfig} />
+          {siteConfig.seoDefaultDescription && (
+            <p class="mt-4 mb-0 max-w-md text-sm leading-relaxed text-muted">{siteConfig.seoDefaultDescription}</p>
+          )}
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h2 class="m-0 mb-1 font-mono text-xs font-medium tracking-[0.1em] uppercase text-muted">{t.footerReadHeading}</h2>
+          <a class="w-fit text-sm text-ink/90 transition-colors hover:text-accent-strong" href={localizePath("/docs", locale)}>{t.footerDocs}</a>
+          <a class="w-fit text-sm text-ink/90 transition-colors hover:text-accent-strong" href={localizePath("/blog", locale)}>{t.footerBlog}</a>
+        </div>
+        {capabilities.leadForm && (
+          <div class="flex flex-col gap-2.5">
+            <h2 class="m-0 mb-1 font-mono text-xs font-medium tracking-[0.1em] uppercase text-muted">{t.footerFeedbackHeading}</h2>
+            <a class="w-fit text-sm text-ink/90 transition-colors hover:text-accent-strong" href={localizePath("/contact", locale)}>{t.footerFeedbackLink}</a>
+          </div>
+        )}
       </div>
-      <div class="container footer-bottom">
+      <div class="container mt-12 flex flex-col items-start justify-between gap-4 border-t border-line/80 pt-6 text-xs text-muted sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} {brandName}.</span>
-        <nav aria-label={t.footerNavLabel}>{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav>
+        <nav class="flex flex-wrap gap-5" aria-label={t.footerNavLabel}>
+          {footerNav.map((item) => (
+            <a class="transition-colors hover:text-ink" href={item.href}>{item.label}</a>
+          ))}
+        </nav>
         <span>Powered by Klozon.</span>
       </div>
     </footer>
+
     <script>
       const header = document.querySelector(".site-header");
       const inner = document.querySelector(".header-inner");
@@ -115,33 +181,46 @@ function isCurrent(href: string) {
 </html>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: box-shadow 200ms ease, background-color 200ms ease; }
-  .site-header.is-scrolled { background: color-mix(in srgb, var(--paper) 95%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent); }
-  .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: var(--space-lg); }
-  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
-  nav { display: flex; }
-  .site-menu { display: flex; align-items: center; gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
-  .site-menu a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); transition: color 160ms ease; }
-  .site-menu a:hover, .site-menu a[aria-current="page"] { color: var(--ink); }
-  .site-menu a[aria-current="page"] { border-bottom: 2px solid var(--color-accent); }
-  .header-actions { display: inline-flex; align-items: center; gap: var(--space-md); }
-  .menu-button { display: none; align-items: center; gap: var(--space-sm); min-height: 44px; padding-inline: var(--space-sm); border-radius: var(--radius-small); background: transparent; border: 0; color: var(--ink); anchor-name: --menu-button; transition: background-color 160ms ease; }
-  .menu-button:hover { background: var(--surface-subtle); }
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    box-shadow: 0 1px 12px var(--shadow-overlay);
+  }
+  .menu-button { anchor-name: --menu-button; }
   .site-header:not(.is-wide) .menu-button { display: inline-flex; }
   .site-header:not(.is-wide) .site-menu { display: none; }
-  .site-header:not(.is-wide) .site-menu:popover-open { position: fixed; inset: auto var(--space-md) auto auto; inset-block-start: anchor(--menu-button bottom); display: block; inline-size: min(22rem, calc(100dvw - var(--space-xl))); max-block-size: calc(100dvh - var(--space-4xl)); margin-block-start: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--line); border-radius: var(--radius-medium); background: var(--paper); box-shadow: 0 16px 40px var(--shadow-overlay); overflow: auto; }
-  .site-header:not(.is-wide) .site-menu a { display: flex; padding-inline: var(--space-md); border-radius: var(--radius-small); }
-  .site-header:not(.is-wide) .site-menu a:hover { background: var(--surface-subtle); }
-  .site-header.is-wide .site-menu { position: static; }
+  .site-header:not(.is-wide) .site-menu:popover-open {
+    position: fixed;
+    inset: auto 1rem auto auto;
+    inset-block-start: anchor(--menu-button bottom);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    inline-size: min(20rem, calc(100dvw - 2rem));
+    max-block-size: calc(100dvh - 6rem);
+    margin-block-start: 0.5rem;
+    padding: 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
+    backdrop-filter: blur(16px);
+    color: var(--ink);
+    box-shadow: 0 18px 40px var(--shadow-overlay);
+    overflow: auto;
+  }
+  .site-header:not(.is-wide) .site-menu:popover-open a {
+    display: flex;
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.65rem;
+    color: var(--muted);
+    background: transparent;
+  }
+  .site-header:not(.is-wide) .site-menu:popover-open a:hover,
+  .site-header:not(.is-wide) .site-menu:popover-open a[aria-current="page"] {
+    color: var(--ink);
+    background: var(--surface-subtle);
+  }
   .is-measuring * { transition: none !important; }
-  .site-footer { padding: var(--space-3xl) 0 var(--space-lg); background: var(--surface-subtle); border-top: 1px solid var(--line); }
-  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-2xl); }
-  .footer-grid h2 { font-size: 0.8rem; margin: 0 0 var(--space-sm); }
-  .footer-grid > div > a:not(.brand) { display: block; width: fit-content; color: var(--muted); margin-block: 0.35rem; font-size: 0.9rem; }
-  .footer-grid > div > a:hover { color: var(--ink); text-decoration: underline; }
-  .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-block-start: var(--space-xl); padding-block-start: var(--space-md); border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
-  .footer-bottom nav { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
-  .footer-bottom nav a:hover { color: var(--ink); text-decoration: underline; }
-  @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } .footer-bottom { align-items: start; flex-direction: column; } }
   @supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
 </style>

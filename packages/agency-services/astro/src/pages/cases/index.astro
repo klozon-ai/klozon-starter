@@ -1,8 +1,10 @@
 ---
+import { ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
 import type { CaseStudy } from "../../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
-import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
 
 const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
@@ -12,26 +14,44 @@ const [siteConfig, res] = await Promise.all([
 ]);
 const cases = localizeList(res.data, locale);
 const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
 ---
 
 <BaseLayout title={`${t.footerCases} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/cases", locale)}`} siteConfig={siteConfig}>
-  <section class="container section">
-    <h1>{t.footerCases}</h1>
-    <div class="grid">
-      {cases.map((item: CaseStudy) => (
-        <a class="card" href={localizePath(`/cases/${item.slug}`, locale)}>
-          {item.industry && <span class="badge">{item.industry}</span>}
-          <h2>{item.title}</h2>
-          {item.summary && <p>{item.summary}</p>}
-        </a>
-      ))}
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">SELECTED WORK</p>
+      <h1>{t.footerCases}</h1>
     </div>
   </section>
-</BaseLayout>
 
-<style>
-  .section { padding-block: var(--space-3xl); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
-  .card { display: block; border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
-  .badge { font-size: 0.75rem; color: var(--color-accent); }
-</style>
+  <section class="py-16 md:py-24">
+    <div class="container">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {cases.map((item: CaseStudy) => (
+          <a
+            class="group flex flex-col rounded-2xl border border-line/85 bg-card p-7 transition-all duration-200 hover:border-line-strong/70 hover:shadow-md"
+            href={localizePath(`/cases/${item.slug}`, locale)}
+          >
+            <div class="mb-4 flex items-center justify-between gap-2">
+              {item.industry ? (
+                <span class="rounded-full bg-accent-soft px-3 py-0.5 font-mono text-[0.7rem] font-medium tracking-wider uppercase text-accent-strong">
+                  {item.industry}
+                </span>
+              ) : (
+                <span />
+              )}
+              <ArrowUpRight size={18} strokeWidth={1.65} aria-hidden="true" class="text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+            </div>
+            <h2 class="mt-0 mb-2.5 text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
+              {item.title}
+            </h2>
+            {item.summary && <p class="m-0 text-sm leading-relaxed text-muted">{item.summary}</p>}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

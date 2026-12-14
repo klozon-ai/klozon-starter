@@ -1,6 +1,6 @@
 ---
+import { ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import type { Article } from "../../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
 
@@ -15,22 +15,39 @@ const brand = getBrandName(siteConfig);
 ---
 
 <BaseLayout title={`${t.footerBlog} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/blog", locale)}`} siteConfig={siteConfig}>
-  <section class="container section">
-    <h1>{t.footerBlog}</h1>
-    <div class="list">
-      {articles.map((article) => (
-        <article class="item">
-          <h2><a href={localizePath(`/blog/${article.slug}`, locale)}>{article.title}</a></h2>
-          {article.summary && <p>{article.summary}</p>}
-          <p class="meta">{article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}</p>
-        </article>
-      ))}
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">BLOG</p>
+      <h1>{t.footerBlog}</h1>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container max-w-4xl">
+      <div class="divide-y divide-line/80 border-y border-line/80">
+        {articles.map((article) => (
+          <article class="group py-7">
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <h2 class="mt-0 mb-2.5 text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
+                  <a href={localizePath(`/blog/${article.slug}`, locale)}>{article.title}</a>
+                </h2>
+                {article.summary && <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-muted">{article.summary}</p>}
+                <p class="m-0 font-mono text-xs text-muted">
+                  {article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}
+                </p>
+              </div>
+              <a
+                class="mt-1 shrink-0 text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                href={localizePath(`/blog/${article.slug}`, locale)}
+                aria-label={article.title}
+              >
+                <ArrowUpRight size={18} strokeWidth={1.65} aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .section { padding-block: var(--space-3xl); max-width: 52rem; }
-  .item { padding-block: var(--space-lg); border-bottom: 1px solid var(--line); }
-  .meta { color: var(--muted); font-size: 0.85rem; }
-</style>

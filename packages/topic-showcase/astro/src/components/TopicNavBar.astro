@@ -17,20 +17,37 @@ const { chapters, ctaLabel, ctaHref } = Astro.props;
 const t = getMessages(getLocale(Astro.locals));
 ---
 
-<nav class="topic-subnav" aria-label={t.chapterNavLabel}>
-  <div class="container subnav-inner">
-    <ul class="subnav-list">
+<nav class="sticky top-[72px] z-20 border-b border-line/80 bg-paper/92 backdrop-blur-md" aria-label={t.chapterNavLabel}>
+  <div class="container flex min-h-13 items-center justify-between gap-4">
+    <ul class="m-0 flex list-none items-center gap-5 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {chapters.map((chapter, index) => (
         <li>
-          <a class:list={["subnav-pill", { "is-active": index === 0 }]} href={`#${chapter.id}`} data-chapter={chapter.id}>
-            <span class="subnav-index">{String(index + 1).padStart(2, "0")}</span>
+          <a
+            class:list={[
+              "subnav-pill inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3.5 text-sm transition-colors duration-150",
+              index === 0
+                ? "is-active border-accent font-medium text-ink"
+                : "border-transparent text-muted hover:text-ink",
+            ]}
+            href={`#${chapter.id}`}
+            data-chapter={chapter.id}
+          >
+            <span class="font-mono text-[0.7rem] font-medium text-accent-strong/85">{String(index + 1).padStart(2, "0")}</span>
             <span>{chapter.label}</span>
-            {typeof chapter.count === "number" && chapter.count > 0 && <span class="subnav-count">{chapter.count}</span>}
+            {typeof chapter.count === "number" && chapter.count > 0 && (
+              <span class="rounded-full bg-surface px-1.5 py-0.5 font-mono text-[0.68rem] leading-none text-muted">
+                {chapter.count}
+              </span>
+            )}
           </a>
         </li>
       ))}
     </ul>
-    {ctaLabel && ctaHref && <a class="subnav-action" href={ctaHref}>{ctaLabel}</a>}
+    {ctaLabel && ctaHref && (
+      <a class="hidden shrink-0 whitespace-nowrap text-xs font-medium text-accent-strong transition-colors hover:text-accent hover:underline sm:inline-block" href={ctaHref}>
+        {ctaLabel}
+      </a>
+    )}
   </div>
 </nav>
 
@@ -45,7 +62,11 @@ const t = getMessages(getLocale(Astro.locals));
     const activate = (id: string) => {
       for (const link of links) {
         const active = link.dataset.chapter === id;
-        link.classList.toggle("is-active", active);
+        link.classList.toggle("border-accent", active);
+        link.classList.toggle("text-ink", active);
+        link.classList.toggle("font-medium", active);
+        link.classList.toggle("border-transparent", !active);
+        link.classList.toggle("text-muted", !active);
         if (active) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
@@ -60,71 +81,3 @@ const t = getMessages(getLocale(Astro.locals));
     sections.forEach((section) => observer.observe(section));
   }
 </script>
-
-<style>
-  .topic-subnav {
-    position: sticky;
-    top: 76px;
-    z-index: 20;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
-  }
-  .subnav-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-    min-height: 54px;
-  }
-  .subnav-list {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .subnav-list::-webkit-scrollbar { display: none; }
-  .subnav-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.9rem 0;
-    border-bottom: 2px solid transparent;
-    color: var(--muted);
-    font-size: 0.88rem;
-    white-space: nowrap;
-    transition: color 160ms ease, border-color 160ms ease;
-  }
-  .subnav-pill:hover {
-    color: var(--ink);
-  }
-  .subnav-pill.is-active {
-    color: var(--ink);
-    border-bottom-color: var(--color-accent);
-    font-weight: 500;
-  }
-  .subnav-index {
-    font: 500 0.72rem/1 var(--mono);
-    color: var(--color-accent-strong);
-    opacity: 0.85;
-  }
-  .subnav-count {
-    color: var(--muted);
-    font: 500 0.72rem/1 var(--mono);
-  }
-  .subnav-action {
-    flex-shrink: 0;
-    font-size: 0.84rem;
-    font-weight: 500;
-    color: var(--color-accent-strong);
-    white-space: nowrap;
-  }
-  .subnav-action:hover { text-decoration: underline; }
-
-  @media (max-width: 720px) {
-    .subnav-action { display: none; }
-  }
-</style>

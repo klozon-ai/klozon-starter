@@ -3,34 +3,30 @@ import type { SiteConfig } from "../klozon-types";
 import { getLocale, getMessages, localizePath } from "../lib/i18n";
 import { getBrandName } from "../lib/klozon";
 
-interface Props { siteConfig: SiteConfig; inverse?: boolean; }
+interface Props {
+  siteConfig: SiteConfig;
+  inverse?: boolean;
+}
+
 const { siteConfig, inverse = false } = Astro.props;
 const brandName = getBrandName(siteConfig);
 const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 ---
 
-<a class:list={["brand", { inverse }]} href={localizePath("/", locale)} aria-label={t.homeAria(brandName)}>
-  <svg aria-hidden="true" viewBox="0 0 40 40" width="34" height="34">
+<a
+  class:list={[
+    "brand group inline-flex items-center gap-2.5 font-sans text-xl font-extrabold tracking-tight leading-none transition-opacity duration-150 hover:opacity-85",
+    inverse ? "text-paper" : "text-ink",
+  ]}
+  href={localizePath("/", locale)}
+  aria-label={t.homeAria(brandName)}
+>
+  <svg aria-hidden="true" viewBox="0 0 40 40" class="h-7 w-7 shrink-0">
     <path d="M6 6h10v10L27 5h10L23 21l14 14H25L16 26v10H6z" fill="currentColor" />
-    <path class="brand-accent" d="M27 5h10v10z" />
+    <path class="fill-accent" d="M27 5h10v10z" />
   </svg>
-  <span>{brandName}<span class="brand-dot">.</span></span>
+  <span class="max-w-56 truncate">
+    {brandName}<span class="text-accent">.</span>
+  </span>
 </a>
-
-<style>
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    color: var(--ink);
-    font-family: var(--sans);
-    font-size: 1.65rem;
-    font-weight: 800;
-    letter-spacing: -0.06rem;
-    line-height: 1;
-  }
-  .brand > span { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .inverse { color: var(--text-on-dark); }
-  .brand-dot, .brand-accent { color: var(--orange); fill: var(--orange); }
-</style>

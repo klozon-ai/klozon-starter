@@ -35,7 +35,7 @@ const highlights = localizeList(highlightsRes.data as Highlight[], locale);
     </div>
   </section>
 
-  <section class="section">
+  <section class="py-16 md:py-24">
     <div class="container">
       {highlights.length > 0 ? (
         <HighlightGrid highlights={highlights} />
@@ -47,7 +47,3 @@ const highlights = localizeList(highlightsRes.data as Highlight[], locale);
 
   {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
 </BaseLayout>
-
-<style>
-  .section { padding-block: var(--space-3xl) var(--space-4xl); }
-</style>

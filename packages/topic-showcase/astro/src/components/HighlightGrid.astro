@@ -9,95 +9,34 @@ interface Props {
 const { highlights } = Astro.props;
 ---
 
-<div class="highlight-grid">
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
   {highlights.map((item, index) => {
     const coverUrl = getMediaUrl(item.coverImage);
     return (
-      <article class="highlight-card">
-        <div class="highlight-top">
-          <span class="highlight-index">{String(index + 1).padStart(2, "0")}</span>
-          {item.tag && <span class="highlight-tag">{item.tag}</span>}
+      <article class="flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm sm:p-7">
+        <div class="mb-5 flex items-center justify-between gap-2">
+          <span class="font-mono text-xs font-semibold tracking-widest text-accent-strong">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          {item.tag && (
+            <span class="rounded-full bg-surface px-2.5 py-1 font-mono text-[0.7rem] font-medium text-muted">
+              {item.tag}
+            </span>
+          )}
         </div>
-        {item.metric && <p class="highlight-metric">{item.metric}</p>}
-        <h3>{item.title}</h3>
-        {item.summary && <p class="highlight-summary">{item.summary}</p>}
+        {item.metric && (
+          <p class="mt-0 mb-2 font-mono text-3xl font-bold tracking-tight leading-none text-ink sm:text-4xl">
+            {item.metric}
+          </p>
+        )}
+        <h3 class="mt-0 mb-2 text-lg font-semibold leading-snug text-ink">{item.title}</h3>
+        {item.summary && <p class="m-0 text-sm leading-relaxed text-muted">{item.summary}</p>}
         {coverUrl && (
-          <div class="highlight-media">
-            <img src={coverUrl} alt={item.title} width="640" height="360" loading="lazy" />
+          <div class="mt-5 aspect-video overflow-hidden rounded-xl bg-media">
+            <img class="h-full w-full object-cover" src={coverUrl} alt={item.title} width="640" height="360" loading="lazy" />
           </div>
         )}
       </article>
     );
   })}
 </div>
-
-<style>
-  .highlight-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--space-lg);
-  }
-  .highlight-card {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-xl);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-small);
-    background: var(--surface-card);
-    transition: border-color 180ms ease;
-  }
-  .highlight-card:hover {
-    border-color: var(--border-strong);
-  }
-  .highlight-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-lg);
-  }
-  .highlight-index {
-    font: 600 0.78rem/1 var(--mono);
-    color: var(--color-accent-strong);
-    letter-spacing: 0.1em;
-  }
-  .highlight-tag {
-    padding: 0.18rem 0.5rem;
-    border-radius: var(--radius-small);
-    background: var(--surface-subtle);
-    color: var(--muted);
-    font: 500 0.72rem/1.3 var(--mono);
-  }
-  .highlight-metric {
-    margin: 0 0 var(--space-sm);
-    font-size: clamp(2rem, 1.6rem + 1.5vw, 2.8rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    color: var(--ink);
-  }
-  .highlight-card h3 {
-    margin: 0 0 var(--space-sm);
-    font-size: 1.18rem;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-  .highlight-summary {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.65;
-  }
-  .highlight-media {
-    margin-top: var(--space-lg);
-    border-radius: var(--radius-small);
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    background: var(--surface-media);
-  }
-  .highlight-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-</style>
