@@ -1,0 +1,114 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCta from "../components/ContactCta.astro";
+import Pagination from "../components/Pagination.astro";
+import StoryCard from "../components/StoryCard.astro";
+import type { Story } from "../klozon-types";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
+import { buildPageHref, getPageNumber } from "../lib/pagination";
+
+const klz = getKlozonClient();
+const siteUrl = getSiteUrl(Astro.url);
+const page = getPageNumber(Astro.url);
+const activeCategory = Astro.url.searchParams.get("category") || "";
+const pageSize = 9;
+
+const [siteConfig, storiesRes] = await Promise.all([
+  fetchSiteConfig(),
+  klz.list("story", {
+    fields: "@card",
+    page,
+    pageSize,
+    filter: activeCategory ? { category: activeCategory } : undefined,
+    fallback: [],
+  }),
+]);
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const stories = storiesRes.data as Story[];
+const total = storiesRes.meta?.total ?? stories.length;
+const totalPages = Math.max(1, Math.ceil(total / pageSize));
+const categories = [...new Set(stories.map((item) => item.category).filter(Boolean))] as string[];
+---
+
+<BaseLayout
+  title={`深度内容 | ${brand}`}
+  description={`${brand} 专题全部深度报道与精选篇章。`}
+  canonical={`${siteUrl}/stories`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">TOPIC STORIES</p>
+      <h1>深度内容</h1>
+      <p>围绕本专题的核心议题，按主题沉淀的深度报道、方法拆解与实践案例。</p>
+      {categories.length > 0 && (
+        <nav class="category-bar" aria-label="内容分类筛选">
+          <a class:list={["cat-pill", { "is-active": !activeCategory }]} href="/stories">全部</a>
+          {categories.map((cat) => (
+            <a class:list={["cat-pill", { "is-active": activeCategory === cat }]} href={`/stories?category=${encodeURIComponent(cat)}`}>
+              {cat}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {stories.length > 0 ? (
+        <>
+          <div class="stories-grid">
+            {stories.map((story, index) => (
+              <StoryCard story={story} index={(page - 1) * pageSize + index} />
+            ))}
+          </div>
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              hrefFor={(target) => buildPageHref(Astro.url, target)}
+            />
+          )}
+        </>
+      ) : (
+        <p class="empty-state">暂无已发布的专题篇章。</p>
+      )}
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>
+
+<style>
+  .category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xl);
+  }
+  .cat-pill {
+    padding: 0.42rem 0.95rem;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .cat-pill:hover { color: var(--ink); border-color: var(--border-strong); }
+  .cat-pill.is-active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .section { padding-block: var(--space-3xl) var(--space-4xl); }
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+  @media (max-width: 1000px) { .stories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .stories-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,84 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
+import { getBrandName } from "../lib/klozon";
+
+interface Props { siteConfig: SiteConfig; product?: string; submitted?: boolean; failed?: boolean; }
+const { siteConfig, product = "", submitted = false, failed = false } = Astro.props;
+const successMessage = `已收到你的需求，感谢你联系 ${getBrandName(siteConfig)}。我们会尽快与你沟通。`;
+---
+
+<form id="lead-form" class="lead-form" aria-labelledby="lead-form-title" action="/api/inquiry" method="post" data-success-message={successMessage}>
+  <h2 id="lead-form-title">聊聊你的需求</h2>
+  <p class="form-intro">填写以下信息，让我们更了解你的需求。</p>
+  <div class="field-row">
+    <div class="field"><label for="lead-name">姓名 <span aria-hidden="true">*</span></label><input id="lead-name" name="name" autocomplete="name" maxlength="100" required /></div>
+    <div class="field"><label for="lead-company">公司名称 <span aria-hidden="true">*</span></label><input id="lead-company" name="company" autocomplete="organization" maxlength="200" required /></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label for="lead-email">工作邮箱 <span aria-hidden="true">*</span></label><input id="lead-email" type="email" name="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required /></div>
+    <div class="field"><label for="lead-phone">联系电话</label><input id="lead-phone" type="tel" name="phone" autocomplete="tel" maxlength="50" /></div>
+  </div>
+  <div class="field"><label for="lead-product">感兴趣的产品或方案</label><input id="lead-product" name="product" value={product} maxlength="200" /></div>
+  <div class="field"><label for="lead-message">需求描述 <span aria-hidden="true">*</span></label><textarea id="lead-message" name="message" rows="5" minlength="5" maxlength="4000" required placeholder="请简要描述你的目标或目前遇到的挑战。"></textarea></div>
+  <div class="honeypot" aria-hidden="true"><label for="lead-website">请勿填写此字段</label><input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+  <button class="button button-primary" type="submit"><span data-label>提交需求</span> <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+  <p id="form-status" class:list={["form-status", { success: submitted, error: failed }]} role="status" aria-live="polite">{submitted ? successMessage : failed ? "提交信息不完整，请核对必填项后重试。" : ""}</p>
+  <p class="privacy-note">提交即表示你同意我们依据<a href="/privacy">隐私政策</a>处理本次咨询信息。</p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#lead-form");
+  const status = document.querySelector<HTMLParagraphElement>("#form-status");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity() || !status) return;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    const label = button?.querySelector<HTMLSpanElement>("[data-label]");
+    const values = new FormData(form);
+    if (values.get("website")) return;
+    const payload = Object.fromEntries([...values.entries()].filter(([key, value]) => key !== "website" && value !== ""));
+    if (button) button.disabled = true;
+    if (label) label.textContent = "正在提交…";
+    status.textContent = "";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body: new URLSearchParams(Object.fromEntries(Object.entries(payload).map(([key, value]) => [key, String(value)]))),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error?.message || "提交失败");
+      form.reset();
+      status.textContent = form.dataset.successMessage ?? "提交成功";
+      status.className = "form-status success";
+    } catch {
+      status.textContent = "暂时无法提交，请检查网络后重试。你填写的内容仍保留在表单中。";
+      status.className = "form-status error";
+    } finally {
+      if (button) button.disabled = false;
+      if (label) label.textContent = "提交需求";
+    }
+  });
+</script>
+
+<style>
+  .lead-form { background: var(--paper); padding: clamp(var(--space-lg), 3vw, var(--space-2xl)); border: 1px solid var(--line); border-radius: var(--radius-large); }
+  h2 { margin: 0; font-size: 2rem; letter-spacing: -0.04em; }
+  .form-intro { color: var(--muted); margin: var(--space-sm) 0 var(--space-xl); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+  .field { display: flex; flex-direction: column; margin-block-end: var(--space-md); }
+  label { font-size: 0.85rem; margin-block-end: var(--space-sm); }
+  label span { color: var(--error); }
+  input, textarea { font: inherit; font-size: max(1rem, 1em); border: 1px solid var(--border-strong); border-radius: var(--radius-small); background: var(--paper); padding: var(--space-sm) var(--space-md); min-height: 48px; color: var(--ink); }
+  textarea { resize: vertical; }
+  input:user-invalid, textarea:user-invalid { border-color: var(--error); }
+  .honeypot { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  button:disabled { cursor: wait; opacity: 0.65; }
+  .form-status { font-size: 0.9rem; }
+  .success { color: var(--success); }
+  .error { color: var(--error); }
+  .privacy-note { color: var(--muted); font-size: 0.75rem; margin-block-end: 0; }
+  .privacy-note a { text-decoration: underline; }
+  @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; gap: 0; } }
+</style>

@@ -1,0 +1,190 @@
+---
+import { ArrowUpRight, Clock } from "@lucide/astro";
+import type { Story } from "../klozon-types";
+import { getMediaUrl } from "../lib/klozon";
+
+interface Props {
+  story: Story;
+  featured?: boolean;
+  index?: number;
+}
+
+const { story, featured = false, index = 0 } = Astro.props;
+const coverUrl = getMediaUrl(story.coverImage);
+const href = `/stories/${story.slug}`;
+const displayIndex = String(index + 1).padStart(2, "0");
+---
+
+<article class:list={["story-card", { "is-featured": featured }]}>
+  <a class="story-media" href={href} tabindex="-1" aria-hidden="true">
+    {coverUrl ? (
+      <img src={coverUrl} alt={story.title} width="960" height="600" loading={featured ? "eager" : "lazy"} />
+    ) : (
+      <div class="story-placeholder">
+        <span class="placeholder-num">{displayIndex}</span>
+        {story.category && <span class="placeholder-tag">{story.category}</span>}
+      </div>
+    )}
+    {story.category && <span class="story-badge">{story.category}</span>}
+  </a>
+
+  <div class="story-body">
+    <div class="story-meta">
+      <span class="story-num">CHAPTER {displayIndex}</span>
+      {story.readTime && (
+        <span class="story-time">
+          <Clock size={13} strokeWidth={1.75} aria-hidden="true" />
+          {story.readTime}
+        </span>
+      )}
+    </div>
+    <h3><a href={href}>{story.title}</a></h3>
+    {story.summary && <p class="story-summary">{story.summary}</p>}
+    <div class="story-foot">
+      {story.author && <span class="story-author">{story.author}</span>}
+      <a class="story-link" href={href}>
+        阅读全文 <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .story-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+    background: var(--surface-card);
+    overflow: hidden;
+    transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+  .story-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--line));
+    box-shadow: var(--shadow-card);
+  }
+  .story-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    background: var(--surface-media);
+    overflow: hidden;
+  }
+  .story-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms ease;
+  }
+  .story-card:hover .story-media img { transform: scale(1.04); }
+  .story-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-lg);
+    background:
+      radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--color-accent) 34%, transparent), transparent 58%),
+      linear-gradient(135deg, color-mix(in srgb, var(--ink) 88%, var(--paper)), color-mix(in srgb, var(--ink) 72%, var(--color-accent-strong)));
+    color: var(--text-on-dark);
+  }
+  .placeholder-num { font: 500 2.5rem/1 var(--mono); opacity: 0.28; }
+  .placeholder-tag { font-size: 0.78rem; letter-spacing: 0.08em; opacity: 0.75; }
+  .story-badge {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--radius-round);
+    background: rgba(15, 18, 16, 0.72);
+    color: var(--text-on-dark);
+    font-size: 0.74rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+  }
+  .story-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--space-lg);
+  }
+  .story-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    font: 500 0.72rem/1.3 var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .story-time { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .story-body h3 {
+    margin: 0 0 var(--space-sm);
+    font-size: 1.28rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+  .story-body h3 a:hover { color: var(--color-accent-strong); }
+  .story-summary {
+    margin: 0 0 var(--space-lg);
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .story-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-top: auto;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line);
+    font-size: 0.84rem;
+  }
+  .story-author { color: var(--muted); }
+  .story-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: color 160ms ease;
+  }
+  .story-link:hover { color: var(--color-accent-strong); }
+
+  /* Featured lead story spans horizontally on wider viewports. */
+  .story-card.is-featured {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+  }
+  .story-card.is-featured .story-media {
+    aspect-ratio: auto;
+    min-height: 360px;
+  }
+  .story-card.is-featured .story-body {
+    padding: var(--space-2xl);
+    justify-content: center;
+  }
+  .story-card.is-featured h3 {
+    font-size: clamp(1.55rem, 1.2rem + 1.2vw, 2.2rem);
+    line-height: 1.25;
+  }
+  .story-card.is-featured .story-summary {
+    font-size: 1rem;
+    -webkit-line-clamp: 4;
+  }
+
+  @media (max-width: 900px) {
+    .story-card.is-featured { grid-template-columns: 1fr; }
+    .story-card.is-featured .story-media { min-height: 240px; aspect-ratio: 16 / 10; }
+    .story-card.is-featured .story-body { padding: var(--space-lg); }
+  }
+</style>

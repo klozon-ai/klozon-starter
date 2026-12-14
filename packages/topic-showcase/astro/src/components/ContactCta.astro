@@ -1,0 +1,35 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
+import { getBrandName, getCapabilities } from "../lib/klozon";
+import Brand from "./Brand.astro";
+
+interface Props { siteConfig: SiteConfig; }
+const { siteConfig } = Astro.props;
+const brandName = getBrandName(siteConfig);
+const leadFormEnabled = getCapabilities(siteConfig).leadForm;
+---
+
+{leadFormEnabled && <section class="contact-cta">
+  <div class="container cta-grid">
+    <div>
+      <p class="eyebrow light">START A CONVERSATION</p>
+      <h2>有想法或问题，<br />欢迎与我们交流。</h2>
+    </div>
+    <div class="cta-action">
+      <p>从产品信息到合作需求，<br />我们期待听见你的目标。</p>
+      <a class="button button-primary" href="/contact">联系 {brandName} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+    </div>
+  </div>
+  <div class="container cta-brand"><Brand siteConfig={siteConfig} inverse /><span>BUILT WITH KLOZON</span></div>
+</section>}
+
+<style>
+  .contact-cta { background: var(--ink); color: var(--text-on-dark); padding: var(--space-4xl) 0 var(--space-2xl); }
+  .cta-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-3xl); align-items: end; }
+  h2 { margin: var(--space-lg) 0 0; font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); line-height: 1.15; letter-spacing: -0.055em; }
+  .cta-action p { color: var(--text-on-dark-muted); margin: 0 0 var(--space-xl); }
+  .cta-brand { display: flex; align-items: end; justify-content: space-between; border-top: 1px solid var(--border-on-dark); margin-block-start: var(--space-3xl); padding-block-start: var(--space-xl); }
+  .cta-brand > span { color: var(--text-on-dark-muted); font: 0.65rem var(--mono); letter-spacing: 0.14em; }
+  @media (max-width: 700px) { .cta-grid { grid-template-columns: 1fr; gap: var(--space-xl); } .contact-cta { padding-top: var(--space-3xl); } .cta-brand { align-items: start; flex-direction: column; gap: var(--space-lg); } }
+</style>

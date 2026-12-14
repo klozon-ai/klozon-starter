@@ -1,0 +1,134 @@
+---
+export interface TopicChapterLink {
+  id: string;
+  label: string;
+  count?: number;
+}
+
+interface Props {
+  chapters: TopicChapterLink[];
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const { chapters, ctaLabel, ctaHref } = Astro.props;
+---
+
+<nav class="topic-subnav" aria-label="专题章节导航">
+  <div class="container subnav-inner">
+    <ul class="subnav-list">
+      {chapters.map((chapter, index) => (
+        <li>
+          <a class:list={["subnav-pill", { "is-active": index === 0 }]} href={`#${chapter.id}`} data-chapter={chapter.id}>
+            <span class="subnav-index">{String(index + 1).padStart(2, "0")}</span>
+            <span>{chapter.label}</span>
+            {typeof chapter.count === "number" && chapter.count > 0 && <span class="subnav-count">{chapter.count}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+    {ctaLabel && ctaHref && <a class="subnav-action" href={ctaHref}>{ctaLabel}</a>}
+  </div>
+</nav>
+
+<script>
+  // Highlight the active chapter pill as the reader scrolls through topic sections.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".subnav-pill[data-chapter]"));
+  const sections = links
+    .map((link) => document.getElementById(link.dataset.chapter || ""))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length > 0 && "IntersectionObserver" in window) {
+    const activate = (id: string) => {
+      for (const link of links) {
+        const active = link.dataset.chapter === id;
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target.id) activate(visible.target.id);
+      },
+      { rootMargin: "-22% 0px -65% 0px", threshold: 0.05 },
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
+
+<style>
+  .topic-subnav {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .subnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 58px;
+  }
+  .subnav-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    list-style: none;
+    margin: 0;
+    padding: 0.45rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subnav-list::-webkit-scrollbar { display: none; }
+  .subnav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius-round);
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-size: 0.88rem;
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .subnav-pill:hover {
+    color: var(--ink);
+    background: var(--surface-subtle);
+  }
+  .subnav-pill.is-active {
+    color: var(--ink);
+    background: var(--color-accent-soft);
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    font-weight: 500;
+  }
+  .subnav-index {
+    font: 500 0.72rem/1 var(--mono);
+    color: var(--color-accent-strong);
+    opacity: 0.85;
+  }
+  .subnav-count {
+    padding: 0.1rem 0.42rem;
+    border-radius: var(--radius-round);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    font: 500 0.7rem/1.2 var(--mono);
+  }
+  .subnav-action {
+    flex-shrink: 0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--color-accent-strong);
+    white-space: nowrap;
+  }
+  .subnav-action:hover { text-decoration: underline; }
+
+  @media (max-width: 720px) {
+    .subnav-action { display: none; }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+import type { PaginationMeta } from "@klozon/core";
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
+
+interface Props {
+  basePath: string;
+  pagination: PaginationMeta;
+  label: string;
+}
+const { basePath, pagination, label } = Astro.props;
+const { page, pageCount, total, pageSize } = pagination;
+const pages = Array.from({ length: pageCount }, (_, index) => index + 1).filter((value) => value === 1 || value === pageCount || Math.abs(value - page) <= 1);
+const pageUrl = (value: number) => value === 1 ? basePath : `${basePath}?page=${value}`;
+const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
+const lastItem = Math.min(page * pageSize, total);
+---
+
+{pageCount > 1 && <nav class="pagination" aria-label={label}>
+  <p>显示 {firstItem}–{lastItem}，共 {total} 条</p>
+  <ol>
+    <li class="page-direction">{page > 1 ? <a href={pageUrl(page - 1)} rel="prev" aria-label="上一页"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /><span class="direction-label">上一页</span></a> : <span class="disabled" aria-disabled="true"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /><span class="direction-label">上一页</span></span>}</li>
+    {pages.map((value, index) => <li>
+      {index > 0 && value - pages[index - 1] > 1 && <span class="ellipsis" aria-hidden="true">…</span>}
+      <a href={pageUrl(value)} aria-label={`第 ${value} 页`} aria-current={value === page ? "page" : undefined}>{value}</a>
+    </li>)}
+    <li class="page-direction">{page < pageCount ? <a href={pageUrl(page + 1)} rel="next" aria-label="下一页"><span class="direction-label">下一页</span><ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a> : <span class="disabled" aria-disabled="true"><span class="direction-label">下一页</span><ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></span>}</li>
+  </ol>
+</nav>}
+
+<style>
+  .pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xl); margin-block-start: var(--space-3xl); padding-block-start: var(--space-lg); border-top: 1px solid var(--line); }
+  .pagination > p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+  ol { display: flex; align-items: center; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: var(--space-xs); }
+  a, .disabled { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); min-inline-size: 44px; min-block-size: 44px; padding: var(--space-sm); border-radius: var(--radius-small); font-size: 0.8rem; }
+  a[aria-current="page"] { background: var(--ink); color: var(--paper); }
+  a:not([aria-current="page"]):hover { background: var(--surface-subtle); }
+  .page-direction a, .page-direction .disabled { padding-inline: var(--space-sm); }
+  .disabled { color: var(--disabled); }
+  .ellipsis { padding-inline: var(--space-xs); }
+  @media (max-width: 650px) { .pagination { align-items: flex-start; flex-direction: column; gap: var(--space-md); margin-top: var(--space-2xl); } .direction-label { display: none; } ol { gap: var(--space-xs); } li { gap: var(--space-xs); } }
+</style>

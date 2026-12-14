@@ -1,0 +1,182 @@
+---
+import { ArrowLeft, Clock } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import StoryCard from "../../components/StoryCard.astro";
+import type { Story } from "../../klozon-types";
+import { fetchSiteConfig, formatDate, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug = "" } = Astro.params;
+const klz = getKlozonClient();
+
+const [siteConfig, storyRes, relatedRes] = await Promise.all([
+  fetchSiteConfig(),
+  klz.get("story", slug, { fields: "@detail", fallback: null }),
+  klz.list("story", { fields: "@card", pageSize: 4, fallback: [] }),
+]);
+
+const story = storyRes.data as Story | null;
+if (!story) Astro.response.status = 404;
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+const coverUrl = getMediaUrl(story?.coverImage);
+const related = (relatedRes.data as Story[]).filter((item) => item.slug !== slug).slice(0, 3);
+---
+
+<BaseLayout
+  title={story ? `${story.title} | ${brand}` : `篇章未找到 | ${brand}`}
+  description={story?.summary ?? siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}/stories/${slug}`}
+  siteConfig={siteConfig}
+>
+  {!story ? (
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">404 / NOT FOUND</p>
+        <h1>专题篇章未找到</h1>
+        <p>你访问的内容不存在或尚未发布。</p>
+        <div class="not-found-actions">
+          <a class="button button-primary" href="/stories">返回专题列表</a>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <>
+      <article class="story-article">
+        <header class="story-header">
+          <div class="container story-header-inner">
+            <a class="back-link" href="/stories">
+              <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回深度内容
+            </a>
+            <div class="story-tags">
+              {story.category && <span class="tag-pill">{story.category}</span>}
+              {story.readTime && (
+                <span class="meta-chip">
+                  <Clock size={14} strokeWidth={1.75} aria-hidden="true" /> {story.readTime}
+                </span>
+              )}
+              {story.published_at && <span class="meta-chip">{formatDate(story.published_at)}</span>}
+            </div>
+            <h1>{story.title}</h1>
+            {story.summary && <p class="lead">{story.summary}</p>}
+            {story.author && <p class="author">作者：{story.author}</p>}
+          </div>
+        </header>
+
+        {coverUrl && (
+          <div class="container cover-wrap">
+            <img class="story-cover" src={coverUrl} alt={story.title} width="1280" height="720" fetchpriority="high" />
+          </div>
+        )}
+
+        <div class="container body-wrap">
+          <div class="prose">
+            {paragraphs(story.body).length > 0 ? (
+              paragraphs(story.body).map((paragraph) => <p>{paragraph}</p>)
+            ) : (
+              <p>{story.summary}</p>
+            )}
+          </div>
+        </div>
+      </article>
+
+      {related.length > 0 && (
+        <section class="related-section">
+          <div class="container">
+            <p class="eyebrow">CONTINUE READING</p>
+            <h2>继续阅读本专题</h2>
+            <div class="related-grid">
+              {related.map((item, index) => <StoryCard story={item} index={index} />)}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>
+
+<style>
+  .not-found-actions { margin-top: var(--space-xl); }
+  .story-header {
+    padding: var(--space-3xl) 0 var(--space-2xl);
+    border-bottom: 1px solid var(--line);
+  }
+  .story-header-inner { max-width: 56rem; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-lg);
+  }
+  .back-link:hover { color: var(--ink); }
+  .story-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+  .tag-pill {
+    padding: 0.24rem 0.72rem;
+    border-radius: var(--radius-round);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .story-header h1 {
+    margin: 0 0 var(--space-md);
+    font-size: clamp(2rem, 1.5rem + 2.4vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+  }
+  .lead {
+    margin: 0 0 var(--space-md);
+    color: var(--muted);
+    font-size: 1.12rem;
+    line-height: 1.75;
+  }
+  .author {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .cover-wrap { margin-top: var(--space-2xl); }
+  .story-cover {
+    width: 100%;
+    max-height: 600px;
+    object-fit: cover;
+    border-radius: var(--radius-large);
+  }
+  .body-wrap { padding-block: var(--space-3xl) var(--space-4xl); }
+  .related-section {
+    padding-block: var(--space-3xl) var(--space-4xl);
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--line);
+  }
+  .related-section h2 {
+    margin: var(--space-sm) 0 var(--space-xl);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+    font-weight: 600;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+  @media (max-width: 960px) { .related-grid { grid-template-columns: 1fr; } }
+</style>

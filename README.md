@@ -12,6 +12,7 @@ catalog. It is independent of the Klozon engine repository.
   - `packages/saas-landing/`
   - `packages/docs-blog/`
   - `packages/agency-services/`
+  - `packages/topic-showcase/`
 - `artifacts/` — versioned `.tgz` archives served over HTTPS.
 - `registry/` — curated catalog (`starters.json`), shared security fixtures, and
   the contract parser used by both the Go CLI and `@klozon/create-site`.
