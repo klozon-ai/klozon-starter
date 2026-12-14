@@ -1,5 +1,6 @@
 import { createAstroKlozonClient } from "@klozon/astro";
 import type { SiteConfig } from "../klozon-types";
+import { getDefaultLocale, localizeRecord, type Locale } from "./i18n";
 
 export interface SiteCapabilities {
   auth: boolean;
@@ -22,22 +23,44 @@ export interface NavItem {
   href: string;
 }
 
-const DEFAULT_SITE_CONFIG: SiteConfig = {
-  slug: "site-config",
-  title: "Docs & Blog",
-  brandName: "Klozon Docs",
-  siteType: "docs-knowledge-hub",
-  capabilities: { ...CAPABILITY_DEFAULTS },
-  headerNav: [
-    { id: "nav_home", label: "首页", href: "/" },
-    { id: "nav_docs", label: "文档中心", href: "/docs" },
-    { id: "nav_blog", label: "技术博客", href: "/blog" },
-    { id: "nav_contact", label: "反馈", href: "/contact" },
-  ],
-  footerNav: [],
-  seoDefaultTitle: "Docs & Blog",
-  seoDefaultDescription: "由 Klozon 驱动的文档、知识库与博客站点。",
+const DEFAULT_SITE_CONFIG_BY_LOCALE: Record<Locale, SiteConfig> = {
+  "zh-CN": {
+    slug: "site-config",
+    title: "Docs & Blog",
+    brandName: "Klozon Docs",
+    siteType: "docs-knowledge-hub",
+    capabilities: { ...CAPABILITY_DEFAULTS },
+    headerNav: [
+      { id: "nav_home", label: "首页", href: "/" },
+      { id: "nav_docs", label: "文档中心", href: "/docs" },
+      { id: "nav_blog", label: "技术博客", href: "/blog" },
+      { id: "nav_contact", label: "反馈", href: "/contact" },
+    ],
+    footerNav: [],
+    seoDefaultTitle: "Docs & Blog",
+    seoDefaultDescription: "由 Klozon 驱动的文档、知识库与博客站点。",
+  },
+  en: {
+    slug: "site-config",
+    title: "Docs & Blog",
+    brandName: "Klozon Docs",
+    siteType: "docs-knowledge-hub",
+    capabilities: { ...CAPABILITY_DEFAULTS },
+    headerNav: [
+      { id: "nav_home", label: "Home", href: "/" },
+      { id: "nav_docs", label: "Docs", href: "/docs" },
+      { id: "nav_blog", label: "Blog", href: "/blog" },
+      { id: "nav_contact", label: "Feedback", href: "/contact" },
+    ],
+    footerNav: [],
+    seoDefaultTitle: "Docs & Blog",
+    seoDefaultDescription: "Documentation, knowledge base, and blog powered by Klozon.",
+  },
 };
+
+export function getDefaultSiteConfig(locale: Locale = getDefaultLocale()): SiteConfig {
+  return DEFAULT_SITE_CONFIG_BY_LOCALE[locale] ?? DEFAULT_SITE_CONFIG_BY_LOCALE["zh-CN"];
+}
 
 export function getKlozonClient() {
   return createAstroKlozonClient({
@@ -52,12 +75,13 @@ export function getSiteUrl(requestUrl: URL): string {
   return process.env.PUBLIC_SITE_URL || import.meta.env.PUBLIC_SITE_URL || requestUrl.origin;
 }
 
-export async function fetchSiteConfig(): Promise<SiteConfig> {
+export async function fetchSiteConfig(locale: Locale = getDefaultLocale()): Promise<SiteConfig> {
+  const fallback = getDefaultSiteConfig(locale);
   const response = await getKlozonClient().singleton("site_config", {
     fields: "@detail",
-    fallback: DEFAULT_SITE_CONFIG,
+    fallback,
   });
-  return response.data ?? DEFAULT_SITE_CONFIG;
+  return localizeRecord(response.data ?? fallback, locale);
 }
 
 export function getBrandName(siteConfig: SiteConfig): string {

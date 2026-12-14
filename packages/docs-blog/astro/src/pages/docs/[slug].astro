@@ -2,28 +2,32 @@
 import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { DocPage } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug } = Astro.params;
 if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const klz = getKlozonClient();
 const [siteConfig, docRes, allRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   klz.list("doc_page", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
   klz.list("doc_page", { fields: "@card", pageSize: 200, fallback: [] }),
 ]);
-const doc = docRes.data[0];
+const doc = docRes.data[0] ? localizeRecord(docRes.data[0], locale) : null;
 if (!doc) return new Response("Not Found", { status: 404 });
+const allDocs = localizeList(allRes.data, locale);
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}/docs/${doc.slug}`} siteConfig={siteConfig}>
+<BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/docs/${doc.slug}`, locale)}`} siteConfig={siteConfig}>
   <div class="container docs-layout">
     <aside class="sidebar">
-      <a class="back" href="/docs"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 文档首页</a>
+      <a class="back" href={localizePath("/docs", locale)}><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.docsHome}</a>
       <ul>
-        {allRes.data.map((item: DocPage) => (
-          <li><a href={`/docs/${item.slug}`} aria-current={item.slug === doc.slug ? "page" : undefined}>{item.title}</a></li>
+        {allDocs.map((item: DocPage) => (
+          <li><a href={localizePath(`/docs/${item.slug}`, locale)} aria-current={item.slug === doc.slug ? "page" : undefined}>{item.title}</a></li>
         ))}
       </ul>
     </aside>

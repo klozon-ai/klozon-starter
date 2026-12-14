@@ -1,0 +1,40 @@
+---
+import { Globe } from "@lucide/astro";
+import { buildLocaleSwitchHref, getAlternateLocale, getLocale, getMessages, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? getLocale(Astro.locals);
+const targetLocale = getAlternateLocale(locale);
+const t = getMessages(locale);
+const href = buildLocaleSwitchHref(Astro.url, targetLocale, Astro.locals);
+---
+
+<a class="lang-switch" href={href} hreflang={targetLocale} aria-label={t.switchToAria} data-testid="lang-switch">
+  <Globe size={15} strokeWidth={1.6} aria-hidden="true" />
+  <span>{t.switchToLabel}</span>
+</a>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  }
+  .lang-switch:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+    background: var(--surface-subtle);
+  }
+</style>

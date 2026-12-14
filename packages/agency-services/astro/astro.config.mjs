@@ -5,9 +5,19 @@ import node from "@astrojs/node";
 export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
+  i18n: {
+    defaultLocale: process.env.KLOZON_DEFAULT_LOCALE ?? process.env.PUBLIC_DEFAULT_LOCALE ?? "zh-CN",
+    locales: ["zh-CN", "en"],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
   vite: {
     define: {
       "import.meta.env.PUBLIC_SITE_URL": JSON.stringify(process.env.PUBLIC_SITE_URL ?? ""),
+      "import.meta.env.PUBLIC_DEFAULT_LOCALE": JSON.stringify(
+        process.env.KLOZON_DEFAULT_LOCALE ?? process.env.PUBLIC_DEFAULT_LOCALE ?? "zh-CN",
+      ),
     },
   },
   integrations: [

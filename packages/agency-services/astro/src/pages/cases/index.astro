@@ -1,21 +1,25 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { CaseStudy } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
 
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("case_study", { fields: "@card", pageSize: 50, fallback: [] }),
 ]);
+const cases = localizeList(res.data, locale);
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`客户案例 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/cases`} siteConfig={siteConfig}>
+<BaseLayout title={`${t.footerCases} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/cases", locale)}`} siteConfig={siteConfig}>
   <section class="container section">
-    <h1>客户案例</h1>
+    <h1>{t.footerCases}</h1>
     <div class="grid">
-      {res.data.map((item: CaseStudy) => (
-        <a class="card" href={`/cases/${item.slug}`}>
+      {cases.map((item: CaseStudy) => (
+        <a class="card" href={localizePath(`/cases/${item.slug}`, locale)}>
           {item.industry && <span class="badge">{item.industry}</span>}
           <h2>{item.title}</h2>
           {item.summary && <p>{item.summary}</p>}

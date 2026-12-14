@@ -1,16 +1,19 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { DocPage } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
 
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, docsRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("doc_page", { fields: "@card", pageSize: 200, fallback: [] }),
 ]);
 
 const grouped = new Map<string, DocPage[]>();
-for (const doc of docsRes.data) {
-  const key = doc.section || "通用";
+for (const doc of localizeList(docsRes.data, locale)) {
+  const key = doc.section || t.generalSection;
   const bucket = grouped.get(key) ?? [];
   bucket.push(doc);
   grouped.set(key, bucket);
@@ -18,15 +21,15 @@ for (const doc of docsRes.data) {
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`文档中心 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/docs`} siteConfig={siteConfig}>
+<BaseLayout title={`${t.footerDocs} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/docs", locale)}`} siteConfig={siteConfig}>
   <section class="container section">
-    <h1>文档中心</h1>
+    <h1>{t.footerDocs}</h1>
     {[...grouped.entries()].map(([section, items]) => (
       <div class="group">
         <h2>{section}</h2>
         <div class="grid">
           {items.map((doc) => (
-            <a class="card" href={`/docs/${doc.slug}`}>
+            <a class="card" href={localizePath(`/docs/${doc.slug}`, locale)}>
               <h3>{doc.title}</h3>
               {doc.summary && <p>{doc.summary}</p>}
             </a>

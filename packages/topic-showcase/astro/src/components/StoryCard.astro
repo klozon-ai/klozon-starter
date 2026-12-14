@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRight, Clock } from "@lucide/astro";
 import type { Story } from "../klozon-types";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
 import { getMediaUrl } from "../lib/klozon";
 
 interface Props {
@@ -10,8 +11,10 @@ interface Props {
 }
 
 const { story, featured = false, index = 0 } = Astro.props;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const coverUrl = getMediaUrl(story.coverImage);
-const href = `/stories/${story.slug}`;
+const href = localizePath(`/stories/${story.slug}`, locale);
 const displayIndex = String(index + 1).padStart(2, "0");
 ---
 
@@ -43,7 +46,7 @@ const displayIndex = String(index + 1).padStart(2, "0");
     <div class="story-foot">
       {story.author && <span class="story-author">{story.author}</span>}
       <a class="story-link" href={href}>
-        阅读全文 <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+        {t.readMore} <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
       </a>
     </div>
   </div>

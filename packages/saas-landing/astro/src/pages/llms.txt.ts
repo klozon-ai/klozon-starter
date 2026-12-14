@@ -1,20 +1,26 @@
 import { buildLlmsTxt } from "@klozon/core";
 import type { APIRoute } from "astro";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
   const klz = getKlozonClient();
+  const locale = getLocale(locals);
+  const t = getMessages(locale);
   const siteUrl = getSiteUrl(url);
   const [siteConfig, features, plans, changelog] = await Promise.all([
-    fetchSiteConfig(),
-    klz.list("feature", { fields: ["slug", "title", "summary"], pageSize: 100, fallback: [] }),
-    klz.list("pricing_plan", { fields: ["slug", "title", "summary"], pageSize: 20, fallback: [] }),
-    klz.list("changelog", { fields: ["slug", "title", "summary"], pageSize: 50, fallback: [] }),
+    fetchSiteConfig(locale),
+    klz.list("feature", { fields: ["slug", "title", "summary", "i18n"], pageSize: 100, fallback: [] }),
+    klz.list("pricing_plan", { fields: ["slug", "title", "summary", "i18n"], pageSize: 20, fallback: [] }),
+    klz.list("changelog", { fields: ["slug", "title", "summary", "i18n"], pageSize: 50, fallback: [] }),
   ]);
+  const localizedFeatures = localizeList(features.data, locale);
+  const localizedPlans = localizeList(plans.data, locale);
+  const localizedChangelog = localizeList(changelog.data, locale);
   const text = buildLlmsTxt({ siteUrl, siteConfig, sections: [
-    { heading: "核心功能", items: features.data.map((item) => ({ title: item.title, url: "/features", summary: item.summary })) },
-    { heading: "定价方案", items: plans.data.map((item) => ({ title: item.title, url: "/pricing", summary: item.summary })) },
-    { heading: "更新日志", items: changelog.data.map((item) => ({ title: item.title, url: `/changelog/${item.slug}`, summary: item.summary })) },
+    { heading: t.footerFeatures, items: localizedFeatures.map((item) => ({ title: item.title, url: localizePath("/features", locale), summary: item.summary })) },
+    { heading: t.footerPricing, items: localizedPlans.map((item) => ({ title: item.title, url: localizePath("/pricing", locale), summary: item.summary })) },
+    { heading: t.footerChangelog, items: localizedChangelog.map((item) => ({ title: item.title, url: localizePath(`/changelog/${item.slug}`, locale), summary: item.summary })) },
   ] });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

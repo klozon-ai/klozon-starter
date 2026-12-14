@@ -4,41 +4,44 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ContactCta from "../../components/ContactCta.astro";
 import StoryCard from "../../components/StoryCard.astro";
 import type { Story } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
 import { fetchSiteConfig, formatDate, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug = "" } = Astro.params;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const klz = getKlozonClient();
 
 const [siteConfig, storyRes, relatedRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   klz.get("story", slug, { fields: "@detail", fallback: null }),
   klz.list("story", { fields: "@card", pageSize: 4, fallback: [] }),
 ]);
 
-const story = storyRes.data as Story | null;
+const story = storyRes.data ? localizeRecord(storyRes.data as Story, locale) : null;
 if (!story) Astro.response.status = 404;
 
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 const siteUrl = getSiteUrl(Astro.url);
 const coverUrl = getMediaUrl(story?.coverImage);
-const related = (relatedRes.data as Story[]).filter((item) => item.slug !== slug).slice(0, 3);
+const related = localizeList(relatedRes.data as Story[], locale).filter((item) => item.slug !== slug).slice(0, 3);
 ---
 
 <BaseLayout
-  title={story ? `${story.title} | ${brand}` : `篇章未找到 | ${brand}`}
+  title={story ? `${story.title} | ${brand}` : `${t.storyNotFoundTitle} | ${brand}`}
   description={story?.summary ?? siteConfig.seoDefaultDescription}
-  canonical={`${siteUrl}/stories/${slug}`}
+  canonical={`${siteUrl}${localizePath(`/stories/${slug}`, locale)}`}
   siteConfig={siteConfig}
 >
   {!story ? (
     <section class="page-hero">
       <div class="container">
         <p class="eyebrow">404 / NOT FOUND</p>
-        <h1>专题篇章未找到</h1>
-        <p>你访问的内容不存在或尚未发布。</p>
+        <h1>{t.storyNotFoundHeading}</h1>
+        <p>{t.notFoundText}</p>
         <div class="not-found-actions">
-          <a class="button button-primary" href="/stories">返回专题列表</a>
+          <a class="button button-primary" href={localizePath("/stories", locale)}>{t.backToStoriesList}</a>
         </div>
       </div>
     </section>
@@ -47,8 +50,8 @@ const related = (relatedRes.data as Story[]).filter((item) => item.slug !== slug
       <article class="story-article">
         <header class="story-header">
           <div class="container story-header-inner">
-            <a class="back-link" href="/stories">
-              <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回深度内容
+            <a class="back-link" href={localizePath("/stories", locale)}>
+              <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.backToStories}
             </a>
             <div class="story-tags">
               {story.category && <span class="tag-pill">{story.category}</span>}
@@ -57,11 +60,11 @@ const related = (relatedRes.data as Story[]).filter((item) => item.slug !== slug
                   <Clock size={14} strokeWidth={1.75} aria-hidden="true" /> {story.readTime}
                 </span>
               )}
-              {story.published_at && <span class="meta-chip">{formatDate(story.published_at)}</span>}
+              {story.published_at && <span class="meta-chip">{formatDate(story.published_at, locale)}</span>}
             </div>
             <h1>{story.title}</h1>
             {story.summary && <p class="lead">{story.summary}</p>}
-            {story.author && <p class="author">作者：{story.author}</p>}
+            {story.author && <p class="author">{t.authorPrefix}{story.author}</p>}
           </div>
         </header>
 
@@ -86,7 +89,7 @@ const related = (relatedRes.data as Story[]).filter((item) => item.slug !== slug
         <section class="related-section">
           <div class="container">
             <p class="eyebrow">CONTINUE READING</p>
-            <h2>继续阅读本专题</h2>
+            <h2>{t.continueReading}</h2>
             <div class="related-grid">
               {related.map((item, index) => <StoryCard story={item} index={index} />)}
             </div>

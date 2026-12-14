@@ -1,22 +1,26 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { Article } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
 
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, articlesRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("article", { fields: "@card", pageSize: 50, fallback: [] }),
 ]);
+const articles = localizeList(articlesRes.data, locale);
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`技术博客 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/blog`} siteConfig={siteConfig}>
+<BaseLayout title={`${t.footerBlog} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/blog", locale)}`} siteConfig={siteConfig}>
   <section class="container section">
-    <h1>技术博客</h1>
+    <h1>{t.footerBlog}</h1>
     <div class="list">
-      {articlesRes.data.map((article) => (
+      {articles.map((article) => (
         <article class="item">
-          <h2><a href={`/blog/${article.slug}`}>{article.title}</a></h2>
+          <h2><a href={localizePath(`/blog/${article.slug}`, locale)}>{article.title}</a></h2>
           {article.summary && <p>{article.summary}</p>}
           <p class="meta">{article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}</p>
         </article>

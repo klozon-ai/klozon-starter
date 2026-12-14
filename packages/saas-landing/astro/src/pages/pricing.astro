@@ -1,35 +1,40 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { FaqItem, PricingPlan } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
 const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, plansRes, faqRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   klz.list("pricing_plan", { fields: "@detail", pageSize: 10, fallback: [] }),
   klz.list("faq", { fields: "@detail", pageSize: 20, fallback: [] }),
 ]);
+const plans = localizeList(plansRes.data, locale);
+const faqs = localizeList(faqRes.data, locale);
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`定价方案 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/pricing`} siteConfig={siteConfig}>
+<BaseLayout title={`${t.footerPricing} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/pricing", locale)}`} siteConfig={siteConfig}>
   <section class="container section">
-    <h1>定价方案</h1>
+    <h1>{t.footerPricing}</h1>
     <div class="grid">
-      {plansRes.data.map((plan: PricingPlan) => (
+      {plans.map((plan: PricingPlan) => (
         <article class={`card ${plan.highlighted ? "featured" : ""}`}>
           <h2>{plan.title}</h2>
-          <p class="price">{plan.billingCycle === "custom" ? "定制报价" : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? "年" : "月"}`}</p>
+          <p class="price">{plan.billingCycle === "custom" ? t.customQuote : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? t.billingYearly : t.billingMonthly}`}</p>
           {plan.summary && <p>{plan.summary}</p>}
           {Array.isArray(plan.features) && <ul>{plan.features.map((f) => <li>{f}</li>)}</ul>}
-          <a class="btn" href={plan.ctaHref || "/contact"}>{plan.ctaLabel || "立即咨询"}</a>
+          <a class="btn" href={localizePath(plan.ctaHref || "/contact", locale)}>{plan.ctaLabel || t.inquireNow}</a>
         </article>
       ))}
     </div>
-    {faqRes.data.length > 0 && (
+    {faqs.length > 0 && (
       <section class="faq">
-        <h2>常见问题</h2>
-        {faqRes.data.map((item: FaqItem) => <details><summary>{item.title}</summary><p>{item.answer}</p></details>)}
+        <h2>{t.faqHeading}</h2>
+        {faqs.map((item: FaqItem) => <details><summary>{item.title}</summary><p>{item.answer}</p></details>)}
       </section>
     )}
   </section>

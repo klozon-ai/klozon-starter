@@ -3,32 +3,35 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import HighlightGrid from "../components/HighlightGrid.astro";
 import type { Highlight } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
 const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const siteUrl = getSiteUrl(Astro.url);
 
 const [siteConfig, highlightsRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   klz.list("highlight", { fields: "@detail", pageSize: 24, fallback: [] }),
 ]);
 
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const highlights = highlightsRes.data as Highlight[];
+const highlights = localizeList(highlightsRes.data as Highlight[], locale);
 ---
 
 <BaseLayout
-  title={`核心亮点 | ${brand}`}
-  description={`${brand} 专题关键指标、洞察视角与亮点总览。`}
-  canonical={`${siteUrl}/highlights`}
+  title={`${t.footerHighlights} | ${brand}`}
+  description={t.highlightsDescription(brand)}
+  canonical={`${siteUrl}${localizePath("/highlights", locale)}`}
   siteConfig={siteConfig}
 >
   <section class="page-hero">
     <div class="container">
       <p class="eyebrow">TOPIC HIGHLIGHTS</p>
-      <h1>核心亮点</h1>
-      <p>精选本专题最值得关注的数据指标、阶段里程碑与深度视角。</p>
+      <h1>{t.footerHighlights}</h1>
+      <p>{t.highlightsIntro}</p>
     </div>
   </section>
 
@@ -37,7 +40,7 @@ const highlights = highlightsRes.data as Highlight[];
       {highlights.length > 0 ? (
         <HighlightGrid highlights={highlights} />
       ) : (
-        <p class="empty-state">暂无已发布的专题亮点。</p>
+        <p class="empty-state">{t.emptyHighlights}</p>
       )}
     </div>
   </section>

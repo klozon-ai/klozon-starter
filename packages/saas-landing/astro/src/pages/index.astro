@@ -3,38 +3,44 @@ import { ArrowRight } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import type { FaqItem, Feature, PricingPlan } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
 const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, homeRes, featuresRes, plansRes, faqRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1, fallback: [] }),
   klz.list("feature", { fields: "@card", pageSize: 6, fallback: [] }),
   klz.list("pricing_plan", { fields: "@card", pageSize: 4, fallback: [] }),
   klz.list("faq", { fields: "@detail", pageSize: 6, fallback: [] }),
 ]);
 
-const home = homeRes.data[0];
+const home = homeRes.data[0] ? localizeRecord(homeRes.data[0], locale) : null;
+const features = localizeList(featuresRes.data, locale);
+const plans = localizeList(plansRes.data, locale);
+const faqs = localizeList(faqRes.data, locale);
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 const siteUrl = getSiteUrl(Astro.url);
 ---
 
-<BaseLayout title={home?.seoTitle || siteConfig.seoDefaultTitle || brand} description={home?.seoDescription || siteConfig.seoDefaultDescription} canonical={`${siteUrl}/`} siteConfig={siteConfig}>
+<BaseLayout title={home?.seoTitle || siteConfig.seoDefaultTitle || brand} description={home?.seoDescription || siteConfig.seoDefaultDescription} canonical={`${siteUrl}${localizePath("/", locale)}`} siteConfig={siteConfig}>
   <section class="hero container">
     <h1>{home?.title || brand}</h1>
     <p>{home?.summary || siteConfig.seoDefaultDescription}</p>
     <div class="actions">
-      <a class="btn-primary" href="/pricing">查看定价</a>
-      {capabilities.leadForm && <a class="btn-secondary" href="/contact">预约演示</a>}
+      <a class="btn-primary" href={localizePath("/pricing", locale)}>{t.viewPricing}</a>
+      {capabilities.leadForm && <a class="btn-secondary" href={localizePath("/contact", locale)}>{t.bookDemo}</a>}
     </div>
   </section>
 
-  {featuresRes.data.length > 0 && (
+  {features.length > 0 && (
     <section class="container section">
-      <div class="section-head"><h2>核心功能</h2><a class="section-link" href="/features">查看全部 <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
+      <div class="section-head"><h2>{t.footerFeatures}</h2><a class="section-link" href={localizePath("/features", locale)}>{t.viewAll} <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
       <div class="grid">
-        {featuresRes.data.map((item: Feature) => (
+        {features.map((item: Feature) => (
           <article class="card">
             {item.category && <span class="badge">{item.category}</span>}
             <h3>{item.title}</h3>
@@ -45,14 +51,14 @@ const siteUrl = getSiteUrl(Astro.url);
     </section>
   )}
 
-  {plansRes.data.length > 0 && (
+  {plans.length > 0 && (
     <section class="container section">
-      <div class="section-head"><h2>透明定价</h2><a class="section-link" href="/pricing">完整对比 <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
+      <div class="section-head"><h2>{t.transparentPricing}</h2><a class="section-link" href={localizePath("/pricing", locale)}>{t.fullComparison} <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
       <div class="grid">
-        {plansRes.data.map((plan: PricingPlan) => (
+        {plans.map((plan: PricingPlan) => (
           <article class={`card ${plan.highlighted ? "featured" : ""}`}>
             <h3>{plan.title}</h3>
-            <p class="price">{plan.billingCycle === "custom" ? "定制报价" : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? "年" : "月"}`}</p>
+            <p class="price">{plan.billingCycle === "custom" ? t.customQuote : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? t.billingYearly : t.billingMonthly}`}</p>
             {plan.summary && <p>{plan.summary}</p>}
           </article>
         ))}
@@ -60,11 +66,11 @@ const siteUrl = getSiteUrl(Astro.url);
     </section>
   )}
 
-  {faqRes.data.length > 0 && (
+  {faqs.length > 0 && (
     <section class="container section">
-      <h2>常见问题</h2>
+      <h2>{t.faqHeading}</h2>
       <div class="faq-list">
-        {faqRes.data.map((item: FaqItem) => (
+        {faqs.map((item: FaqItem) => (
           <details>
             <summary>{item.title}</summary>
             <p>{item.answer}</p>

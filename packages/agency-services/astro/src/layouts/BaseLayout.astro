@@ -2,7 +2,9 @@
 import type { SiteConfig } from "../klozon-types";
 import { ArrowUpRight, Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
-import { getBrandName, getCapabilities, getNav } from "../lib/klozon";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import { getBasePath, getDefaultLocale, getLocale, getMessages, localizeNav, localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
+import { getBrandName, getCapabilities, getNav, getSiteUrl } from "../lib/klozon";
 import "../styles/global.css";
 
 interface Props {
@@ -17,14 +19,22 @@ const resolvedDescription = description ?? siteConfig.seoDefaultDescription;
 const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
 const brandName = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const nav = getNav(siteConfig, "headerNav");
-const footerNav = getNav(siteConfig, "footerNav");
-const currentPath = Astro.url.pathname;
-function isCurrent(href: string) { return href === "/" ? currentPath === "/" : currentPath.startsWith(href); }
+const locale = getLocale(Astro.locals);
+const basePath = getBasePath(Astro.url, Astro.locals);
+const siteUrl = getSiteUrl(Astro.url);
+const defaultLocale = getDefaultLocale();
+const nav = localizeNav(getNav(siteConfig, "headerNav"), locale);
+const footerNav = localizeNav(getNav(siteConfig, "footerNav"), locale);
+const t = getMessages(locale);
+const resolvedCanonical = canonical ?? `${siteUrl}${localizePath(basePath, locale)}`;
+function isCurrent(href: string) {
+  const homePath = localizePath("/", locale);
+  return href === homePath ? Astro.url.pathname === homePath || basePath === "/" : Astro.url.pathname.startsWith(href);
+}
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,33 +42,38 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     {resolvedDescription && <meta name="description" content={resolvedDescription} />}
-    {canonical && <link rel="canonical" href={canonical} />}
+    {resolvedCanonical && <link rel="canonical" href={resolvedCanonical} />}
+    {SUPPORTED_LOCALES.map((loc) => <link rel="alternate" hreflang={loc} href={`${siteUrl}${localizePath(basePath, loc)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}${localizePath(basePath, defaultLocale)}`} />
     {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
   </head>
   <body>
-    <a class="skip-link" href="#content">跳至主要内容</a>
+    <a class="skip-link" href="#content">{t.skipToContent}</a>
     <header class="site-header is-wide">
       <div class="container header-inner">
         <Brand siteConfig={siteConfig} />
-        <nav aria-label="主导航">
-          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><span>菜单</span><Menu size={20} strokeWidth={1.5} aria-hidden="true" /></button>
+        <nav aria-label={t.mainNavLabel}>
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><span>{t.menu}</span><Menu size={20} strokeWidth={1.5} aria-hidden="true" /></button>
           <ul id="site-menu" class="site-menu">
             {nav.map((item) => <li><a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a></li>)}
           </ul>
         </nav>
-        {capabilities.leadForm && <a class="header-cta" href="/contact">预约咨询 <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>}
+        <div class="header-actions">
+          <LanguageSwitcher locale={locale} />
+          {capabilities.leadForm && <a class="header-cta" href={localizePath("/contact", locale)}>{t.bookConsultation} <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>}
+        </div>
       </div>
     </header>
     <main id="content" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="container footer-grid">
         <div><Brand siteConfig={siteConfig} /><p>{siteConfig.seoDefaultDescription}</p></div>
-        <div><h2>服务</h2><a href="/services">专业服务</a><a href="/cases">客户案例</a><a href="/team">顾问团队</a></div>
-        {capabilities.leadForm && <div><h2>联系</h2><a href="/contact">预约咨询</a></div>}
+        <div><h2>{t.footerServicesHeading}</h2><a href={localizePath("/services", locale)}>{t.footerServices}</a><a href={localizePath("/cases", locale)}>{t.footerCases}</a><a href={localizePath("/team", locale)}>{t.footerTeam}</a></div>
+        {capabilities.leadForm && <div><h2>{t.footerContactHeading}</h2><a href={localizePath("/contact", locale)}>{t.bookConsultation}</a></div>}
       </div>
       <div class="container footer-bottom">
         <span>© {new Date().getFullYear()} {brandName}.</span>
-        <nav aria-label="页脚导航">{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav>
+        <nav aria-label={t.footerNavLabel}>{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav>
         <span>Powered by Klozon.</span>
       </div>
     </footer>
@@ -109,6 +124,7 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
   .site-menu a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); transition: color 160ms ease; }
   .site-menu a:hover, .site-menu a[aria-current="page"] { color: var(--ink); }
   .site-menu a[aria-current="page"] { border-bottom: 2px solid var(--color-accent); }
+  .header-actions { display: inline-flex; align-items: center; gap: var(--space-md); }
   .header-cta { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; border-radius: var(--radius-small); border: 1px solid var(--ink); font-size: 0.9rem; font-weight: 500; transition: background-color 160ms ease, color 160ms ease; }
   .header-cta:hover { background: var(--ink); color: var(--paper); }
   .menu-button { display: none; align-items: center; gap: var(--space-sm); min-height: 44px; padding-inline: var(--space-sm); border-radius: var(--radius-small); background: transparent; border: 0; color: var(--ink); anchor-name: --menu-button; transition: background-color 160ms ease; }

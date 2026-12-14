@@ -1,5 +1,6 @@
 import { buildSitemapXml } from "@klozon/core";
 import type { APIRoute } from "astro";
+import { localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
 import { getKlozonClient, getSiteUrl } from "../lib/klozon";
 
 export const GET: APIRoute = async ({ url }) => {
@@ -10,7 +11,7 @@ export const GET: APIRoute = async ({ url }) => {
     klz.list("case_study", { fields: ["slug", "updated_at"], pageSize: 100, fallback: [] }),
     klz.list("page", { fields: ["slug", "updated_at"], pageSize: 100, fallback: [] }),
   ]);
-  const paths = [
+  const basePaths = [
     { loc: "/", changefreq: "weekly" as const, priority: 1.0 },
     { loc: "/services", changefreq: "weekly" as const, priority: 0.9 },
     { loc: "/cases", changefreq: "weekly" as const, priority: 0.9 },
@@ -19,6 +20,9 @@ export const GET: APIRoute = async ({ url }) => {
     ...cases.data.map((item) => ({ loc: `/cases/${item.slug}`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.8 })),
     ...pages.data.filter((item) => item.slug !== "home").map((item) => ({ loc: `/${item.slug}`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.6 })),
   ];
+  const paths = SUPPORTED_LOCALES.flatMap((locale) =>
+    basePaths.map((entry) => ({ ...entry, loc: localizePath(entry.loc, locale) })),
+  );
   const uniquePaths = [...new Map(paths.map((entry) => [entry.loc, entry])).values()];
   return new Response(buildSitemapXml(uniquePaths, siteUrl), { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 };

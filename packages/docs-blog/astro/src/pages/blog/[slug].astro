@@ -2,22 +2,25 @@
 import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { Article } from "../../klozon-types";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug } = Astro.params;
 if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("article", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
 ]);
-const article = res.data[0];
+const article = res.data[0] ? localizeRecord(res.data[0], locale) : null;
 if (!article) return new Response("Not Found", { status: 404 });
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`${article.title} · ${brand}`} description={article.summary} canonical={`${getSiteUrl(Astro.url)}/blog/${article.slug}`} siteConfig={siteConfig}>
+<BaseLayout title={`${article.title} · ${brand}`} description={article.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/blog/${article.slug}`, locale)}`} siteConfig={siteConfig}>
   <article class="container section">
-    <a class="back-link" href="/blog"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回博客列表</a>
+    <a class="back-link" href={localizePath("/blog", locale)}><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.backToBlog}</a>
     <h1>{article.title}</h1>
     <p class="meta">{article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}</p>
     {article.summary && <p class="summary">{article.summary}</p>}

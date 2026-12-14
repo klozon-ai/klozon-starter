@@ -1,33 +1,39 @@
 import { buildLlmsTxt } from "@klozon/core";
 import type { APIRoute } from "astro";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
   const klz = getKlozonClient();
+  const locale = getLocale(locals);
+  const t = getMessages(locale);
   const siteUrl = getSiteUrl(url);
   const [siteConfig, stories, highlights] = await Promise.all([
-    fetchSiteConfig(),
-    klz.list("story", { fields: ["slug", "title", "summary"], pageSize: 100, fallback: [] }),
-    klz.list("highlight", { fields: ["slug", "title", "summary"], pageSize: 50, fallback: [] }),
+    fetchSiteConfig(locale),
+    klz.list("story", { fields: ["slug", "title", "summary", "i18n"], pageSize: 100, fallback: [] }),
+    klz.list("highlight", { fields: ["slug", "title", "summary", "i18n"], pageSize: 50, fallback: [] }),
   ]);
+
+  const localizedStories = localizeList(stories.data, locale);
+  const localizedHighlights = localizeList(highlights.data, locale);
 
   const text = buildLlmsTxt({
     siteUrl,
     siteConfig,
     sections: [
       {
-        heading: "深度内容",
-        items: stories.data.map((item) => ({
+        heading: t.footerStories,
+        items: localizedStories.map((item) => ({
           title: item.title,
-          url: `/stories/${item.slug}`,
+          url: localizePath(`/stories/${item.slug}`, locale),
           summary: item.summary,
         })),
       },
       {
-        heading: "核心亮点",
-        items: highlights.data.map((item) => ({
+        heading: t.footerHighlights,
+        items: localizedHighlights.map((item) => ({
           title: item.title,
-          url: "/highlights",
+          url: localizePath("/highlights", locale),
           summary: item.summary,
         })),
       },

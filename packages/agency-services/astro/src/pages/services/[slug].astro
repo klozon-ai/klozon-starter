@@ -2,27 +2,30 @@
 import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { Service } from "../../klozon-types";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug } = Astro.params;
 if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("service", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
 ]);
-const item = res.data[0];
+const item = res.data[0] ? localizeRecord(res.data[0], locale) : null;
 if (!item) return new Response("Not Found", { status: 404 });
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`${item.title} · ${brand}`} description={item.summary} canonical={`${getSiteUrl(Astro.url)}/services/${item.slug}`} siteConfig={siteConfig}>
+<BaseLayout title={`${item.title} · ${brand}`} description={item.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/services/${item.slug}`, locale)}`} siteConfig={siteConfig}>
   <article class="container section">
-    <a class="back-link" href="/services"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回服务列表</a>
+    <a class="back-link" href={localizePath("/services", locale)}><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.backToServices}</a>
     {item.practiceArea && <p class="badge">{item.practiceArea}</p>}
     <h1>{item.title}</h1>
     {item.summary && <p class="summary">{item.summary}</p>}
     {Array.isArray(item.deliverables) && item.deliverables.length > 0 && (
-      <section><h2>交付内容</h2><ul>{item.deliverables.map((d: string) => <li>{d}</li>)}</ul></section>
+      <section><h2>{t.deliverablesHeading}</h2><ul>{item.deliverables.map((d: string) => <li>{d}</li>)}</ul></section>
     )}
     {paragraphs(item.body).map((p) => <p>{p}</p>)}
   </article>

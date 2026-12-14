@@ -2,22 +2,25 @@
 import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { ChangelogEntry } from "../../klozon-types";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug } = Astro.params;
 if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("changelog", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
 ]);
-const entry = res.data[0];
+const entry = res.data[0] ? localizeRecord(res.data[0], locale) : null;
 if (!entry) return new Response("Not Found", { status: 404 });
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}/changelog/${entry.slug}`} siteConfig={siteConfig}>
+<BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/changelog/${entry.slug}`, locale)}`} siteConfig={siteConfig}>
   <article class="container section">
-    <a class="back-link" href="/changelog"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回更新日志</a>
+    <a class="back-link" href={localizePath("/changelog", locale)}><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> {t.backToChangelog}</a>
     <p class="meta">{entry.versionTag} {entry.releaseType}</p>
     <h1>{entry.title}</h1>
     {entry.summary && <p class="summary">{entry.summary}</p>}

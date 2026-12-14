@@ -3,10 +3,13 @@ import { ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import LeadForm from "../components/LeadForm.astro";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../lib/klozon";
 const { slug = "" } = Astro.params;
-const [siteConfig, response] = await Promise.all([fetchSiteConfig(), getKlozonClient().get("page", slug, { fields: "@detail", fallback: null })]);
-const page = response.data;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, response] = await Promise.all([fetchSiteConfig(locale), getKlozonClient().get("page", slug, { fields: "@detail", fallback: null })]);
+const page = response.data ? localizeRecord(response.data, locale) : null;
 if (!page) Astro.response.status = 404;
 const siteUrl = getSiteUrl(Astro.url);
 const brandName = getBrandName(siteConfig);
@@ -14,10 +17,10 @@ const capabilities = getCapabilities(siteConfig);
 const submitted = Astro.url.searchParams.get("submitted") === "1";
 const failed = Astro.url.searchParams.get("error") === "1";
 ---
-<BaseLayout title={page ? `${page.seoTitle ?? page.title} | ${brandName}` : `页面未找到 | ${brandName}`} description={page?.seoDescription ?? page?.summary ?? siteConfig.seoDefaultDescription} canonical={`${siteUrl}/${slug}`} siteConfig={siteConfig}>
-  {!page ? <section class="page-hero"><div class="container"><p class="eyebrow">404 / NOT FOUND</p><h1>页面未找到</h1><p>你访问的页面不存在或尚未发布。</p><a class="button button-primary" href="/">返回首页 <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a></div></section> : <>
+<BaseLayout title={page ? `${page.seoTitle ?? page.title} | ${brandName}` : `${t.notFoundTitle} | ${brandName}`} description={page?.seoDescription ?? page?.summary ?? siteConfig.seoDefaultDescription} canonical={`${siteUrl}${localizePath(`/${slug}`, locale)}`} siteConfig={siteConfig}>
+  {!page ? <section class="page-hero"><div class="container"><p class="eyebrow">404 / NOT FOUND</p><h1>{t.notFoundTitle}</h1><p>{t.notFoundText}</p><a class="button button-primary" href={localizePath("/", locale)}>{t.backToHome} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a></div></section> : <>
     <section class="page-hero"><div class="container"><p class="eyebrow">{page.template === "contact" ? "CONTACT US" : page.template === "legal" ? "INFORMATION" : "ABOUT US"}</p><h1>{page.title}</h1><p>{page.summary}</p></div></section>
-    {page.template === "contact" ? <section class="contact-section"><div class="container contact-grid"><div class="contact-copy"><p class="eyebrow">GET IN TOUCH</p><h2>从真实问题出发，<br />一起寻找答案。</h2><div class="prose">{paragraphs(page.body).map((paragraph) => <p>{paragraph}</p>)}</div></div>{capabilities.leadForm ? <LeadForm siteConfig={siteConfig} submitted={submitted} failed={failed} /> : <p class="empty-state">在线咨询暂未开放，请稍后再访问。</p>}</div></section> : <>
+    {page.template === "contact" ? <section class="contact-section"><div class="container contact-grid"><div class="contact-copy"><p class="eyebrow">GET IN TOUCH</p><h2>{t.contactHeadingLines[0]}<br />{t.contactHeadingLines[1]}</h2><div class="prose">{paragraphs(page.body).map((paragraph) => <p>{paragraph}</p>)}</div></div>{capabilities.leadForm ? <LeadForm siteConfig={siteConfig} submitted={submitted} failed={failed} /> : <p class="empty-state">{t.inquiryUnavailable}</p>}</div></section> : <>
       {page.coverImage && <div class="container"><img class="page-cover" src={getMediaUrl(page.coverImage)} alt={page.title} width="1200" height="801" fetchpriority="high" /></div>}
       <section class="page-body"><div class="container"><div class="prose">{paragraphs(page.body).map((paragraph) => <p>{paragraph}</p>)}</div></div></section>
     </>}

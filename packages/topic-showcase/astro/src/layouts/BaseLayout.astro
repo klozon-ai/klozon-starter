@@ -2,7 +2,9 @@
 import type { SiteConfig } from "../klozon-types";
 import { ArrowUpRight, Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
-import { getBrandName, getCapabilities, getNav } from "../lib/klozon";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import { getBasePath, getDefaultLocale, getLocale, getMessages, localizeNav, localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
+import { getBrandName, getCapabilities, getNav, getSiteUrl } from "../lib/klozon";
 import "../styles/global.css";
 
 interface Props {
@@ -20,17 +22,23 @@ const resolvedDescription = description ?? siteConfig.seoDefaultDescription;
 const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
 const brandName = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const nav = getNav(siteConfig, "headerNav");
-const footerNav = getNav(siteConfig, "footerNav");
-const currentPath = Astro.url.pathname;
+const locale = getLocale(Astro.locals);
+const basePath = getBasePath(Astro.url, Astro.locals);
+const siteUrl = getSiteUrl(Astro.url);
+const defaultLocale = getDefaultLocale();
+const nav = localizeNav(getNav(siteConfig, "headerNav"), locale);
+const footerNav = localizeNav(getNav(siteConfig, "footerNav"), locale);
+const t = getMessages(locale);
+const resolvedCanonical = canonical ?? `${siteUrl}${localizePath(basePath, locale)}`;
 
 function isCurrent(href: string) {
-  return href === "/" ? currentPath === "/" : currentPath.startsWith(href);
+  const homePath = localizePath("/", locale);
+  return href === homePath ? Astro.url.pathname === homePath || basePath === "/" : Astro.url.pathname.startsWith(href);
 }
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,17 +46,19 @@ function isCurrent(href: string) {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     {resolvedDescription && <meta name="description" content={resolvedDescription} />}
-    {canonical && <link rel="canonical" href={canonical} />}
+    {resolvedCanonical && <link rel="canonical" href={resolvedCanonical} />}
+    {SUPPORTED_LOCALES.map((loc) => <link rel="alternate" hreflang={loc} href={`${siteUrl}${localizePath(basePath, loc)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}${localizePath(basePath, defaultLocale)}`} />
     {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
   </head>
   <body>
-    <a class="skip-link" href="#content">跳至主要内容</a>
+    <a class="skip-link" href="#content">{t.skipToContent}</a>
     <header class:list={["site-header is-wide", { "is-overlay": overlayHeader }]}>
       <div class="container header-inner">
         <Brand siteConfig={siteConfig} />
-        <nav aria-label="主导航">
+        <nav aria-label={t.mainNavLabel}>
           <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
-            <span>菜单</span>
+            <span>{t.menu}</span>
             <Menu size={20} strokeWidth={1.5} aria-hidden="true" />
           </button>
           <ul id="site-menu" class="site-menu">
@@ -59,11 +69,14 @@ function isCurrent(href: string) {
             ))}
           </ul>
         </nav>
-        {capabilities.leadForm && (
-          <a class="header-cta" href="/contact">
-            合作联系 <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
-          </a>
-        )}
+        <div class="header-actions">
+          <LanguageSwitcher locale={locale} />
+          {capabilities.leadForm && (
+            <a class="header-cta" href={localizePath("/contact", locale)}>
+              {t.contactPartner} <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          )}
+        </div>
       </div>
     </header>
     <main id="content" tabindex="-1"><slot /></main>
@@ -74,22 +87,22 @@ function isCurrent(href: string) {
           <p class="footer-desc">{siteConfig.seoDefaultDescription}</p>
         </div>
         <div>
-          <h2>专题导航</h2>
-          <a href="/">专题首页</a>
-          <a href="/stories">深度内容</a>
-          <a href="/highlights">核心亮点</a>
-          <a href="/about">关于专题</a>
+          <h2>{t.footerTopicNavHeading}</h2>
+          <a href={localizePath("/", locale)}>{t.footerTopicHome}</a>
+          <a href={localizePath("/stories", locale)}>{t.footerStories}</a>
+          <a href={localizePath("/highlights", locale)}>{t.footerHighlights}</a>
+          <a href={localizePath("/about", locale)}>{t.footerAbout}</a>
         </div>
         {capabilities.leadForm && (
           <div>
-            <h2>参与与联系</h2>
-            <a href="/contact">合作与投稿</a>
+            <h2>{t.footerContactHeading}</h2>
+            <a href={localizePath("/contact", locale)}>{t.footerContactLink}</a>
           </div>
         )}
       </div>
       <div class="container footer-bottom">
         <span>© {new Date().getFullYear()} {brandName}.</span>
-        <nav aria-label="页脚导航">{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav>
+        <nav aria-label={t.footerNavLabel}>{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav>
         <span>Powered by Klozon.</span>
       </div>
     </footer>
@@ -154,6 +167,8 @@ function isCurrent(href: string) {
   .site-header.is-overlay:not(.is-scrolled) .site-menu a[aria-current="page"] { color: var(--text-on-dark); }
   .site-header.is-overlay:not(.is-scrolled) .menu-button { color: var(--text-on-dark); }
   .site-header.is-overlay:not(.is-scrolled) .menu-button:hover { background: rgba(255, 255, 255, 0.12); }
+  .site-header.is-overlay:not(.is-scrolled) :global(.lang-switch) { color: var(--text-on-dark-muted); border-color: rgba(247, 247, 242, 0.28); }
+  .site-header.is-overlay:not(.is-scrolled) :global(.lang-switch:hover) { color: var(--text-on-dark); border-color: var(--text-on-dark); background: rgba(255, 255, 255, 0.12); }
 
   .site-header.is-scrolled {
     border-bottom-color: var(--line);
@@ -175,6 +190,7 @@ function isCurrent(href: string) {
   .site-menu a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.92rem; color: var(--muted); transition: color 160ms ease; }
   .site-menu a:hover, .site-menu a[aria-current="page"] { color: var(--ink); }
   .site-menu a[aria-current="page"] { border-bottom: 2px solid var(--color-accent); }
+  .header-actions { display: inline-flex; align-items: center; gap: var(--space-md); }
   .header-cta {
     display: inline-flex;
     align-items: center;

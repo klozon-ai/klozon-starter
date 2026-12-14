@@ -1,10 +1,14 @@
 ---
 import type { Product, SiteConfig } from "../klozon-types";
 import { ArrowRight } from "@lucide/astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
 import { getBrandName, getMediaUrl } from "../lib/klozon";
 
 interface Props { product: Product; siteConfig: SiteConfig; index?: number; }
 const { product, siteConfig, index = 0 } = Astro.props;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const href = localizePath(`/products/${product.slug}`, locale);
 ---
 
 <article class="product-card">
@@ -13,10 +17,10 @@ const { product, siteConfig, index = 0 } = Astro.props;
     {product.coverImage && <img src={getMediaUrl(product.coverImage)} alt={product.title} width="800" height="600" loading="lazy" />}
     {product.category && <span class="product-category">{getBrandName(siteConfig)} / {product.category}</span>}
   </div>
-  <h3><a class="card-link" href={`/products/${product.slug}`}>{product.title}</a></h3>
+  <h3><a class="card-link" href={href}>{product.title}</a></h3>
   <p>{product.summary}</p>
   <footer>
-    <span>了解产品</span>
+    <span>{t.viewProduct}</span>
     <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
   </footer>
 </article>

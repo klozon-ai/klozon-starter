@@ -1,6 +1,7 @@
 ---
 import type { SiteConfig } from "../klozon-types";
 import { ArrowUpRight } from "@lucide/astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
 import { getBrandName, getCapabilities } from "../lib/klozon";
 import Brand from "./Brand.astro";
 
@@ -8,17 +9,19 @@ interface Props { siteConfig: SiteConfig; }
 const { siteConfig } = Astro.props;
 const brandName = getBrandName(siteConfig);
 const leadFormEnabled = getCapabilities(siteConfig).leadForm;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 ---
 
 {leadFormEnabled && <section class="contact-cta">
   <div class="container cta-grid">
     <div>
       <p class="eyebrow light">START A CONVERSATION</p>
-      <h2>有想法或问题，<br />欢迎与我们交流。</h2>
+      <h2>{t.ctaTitleLines[0]}<br />{t.ctaTitleLines[1]}</h2>
     </div>
     <div class="cta-action">
-      <p>从产品信息到合作需求，<br />我们期待听见你的目标。</p>
-      <a class="button button-primary" href="/contact">联系 {brandName} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+      <p>{t.ctaBodyLines[0]}<br />{t.ctaBodyLines[1]}</p>
+      <a class="button button-primary" href={localizePath("/contact", locale)}>{t.contactBrand(brandName)} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
     </div>
   </div>
   <div class="container cta-brand"><Brand siteConfig={siteConfig} inverse /><span>BUILT WITH KLOZON</span></div>

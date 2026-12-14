@@ -2,7 +2,9 @@
 import type { SiteConfig } from "../klozon-types";
 import { ArrowUpRight, Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
-import { getBrandName, getCapabilities, getNav } from "../lib/klozon";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import { getBasePath, getDefaultLocale, getLocale, getMessages, localizeNav, localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
+import { getBrandName, getCapabilities, getNav, getSiteUrl } from "../lib/klozon";
 import "../styles/global.css";
 
 interface Props {
@@ -17,14 +19,22 @@ const resolvedDescription = description ?? siteConfig.seoDefaultDescription;
 const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
 const brandName = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const nav = getNav(siteConfig, "headerNav");
-const footerNav = getNav(siteConfig, "footerNav");
-const currentPath = Astro.url.pathname;
-function isCurrent(href: string) { return href === "/" ? currentPath === "/" : currentPath.startsWith(href); }
+const locale = getLocale(Astro.locals);
+const basePath = getBasePath(Astro.url, Astro.locals);
+const siteUrl = getSiteUrl(Astro.url);
+const defaultLocale = getDefaultLocale();
+const nav = localizeNav(getNav(siteConfig, "headerNav"), locale);
+const footerNav = localizeNav(getNav(siteConfig, "footerNav"), locale);
+const t = getMessages(locale);
+const resolvedCanonical = canonical ?? `${siteUrl}${localizePath(basePath, locale)}`;
+function isCurrent(href: string) {
+  const homePath = localizePath("/", locale);
+  return href === homePath ? Astro.url.pathname === homePath || basePath === "/" : Astro.url.pathname.startsWith(href);
+}
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,33 +42,38 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     {resolvedDescription && <meta name="description" content={resolvedDescription} />}
-    {canonical && <link rel="canonical" href={canonical} />}
+    {resolvedCanonical && <link rel="canonical" href={resolvedCanonical} />}
+    {SUPPORTED_LOCALES.map((loc) => <link rel="alternate" hreflang={loc} href={`${siteUrl}${localizePath(basePath, loc)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}${localizePath(basePath, defaultLocale)}`} />
     {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
   </head>
   <body>
-    <a class="skip-link" href="#content">跳至主要内容</a>
+    <a class="skip-link" href="#content">{t.skipToContent}</a>
     <header class="site-header is-wide">
       <div class="container header-inner">
         <Brand siteConfig={siteConfig} />
-        <nav aria-label="主导航">
-          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><span>菜单</span><Menu size={20} strokeWidth={1.5} aria-hidden="true" /></button>
+        <nav aria-label={t.mainNavLabel}>
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><span>{t.menu}</span><Menu size={20} strokeWidth={1.5} aria-hidden="true" /></button>
           <ul id="site-menu" class="site-menu">
             {nav.map((item) => <li><a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a></li>)}
-            {capabilities.auth && !nav.some((item) => item.href === "/account") && <li><a href="/account">我的账户</a></li>}
-            {capabilities.commerce && !nav.some((item) => item.href === "/cart") && <li><a href="/cart" data-testid="cart-link">购物车</a></li>}
+            {capabilities.auth && !nav.some((item) => item.href === localizePath("/account", locale)) && <li><a href={localizePath("/account", locale)}>{t.account}</a></li>}
+            {capabilities.commerce && !nav.some((item) => item.href === localizePath("/cart", locale)) && <li><a href={localizePath("/cart", locale)} data-testid="cart-link">{t.cart}</a></li>}
           </ul>
         </nav>
-        {capabilities.leadForm && !nav.some((item) => item.href === "/contact") && <a class="header-contact" href="/contact">联系我们 <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>}
+        <div class="header-actions">
+          <LanguageSwitcher locale={locale} />
+          {capabilities.leadForm && !nav.some((item) => item.href === localizePath("/contact", locale)) && <a class="header-contact" href={localizePath("/contact", locale)}>{t.contactUs} <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>}
+        </div>
       </div>
     </header>
     <main id="content" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-intro"><Brand siteConfig={siteConfig} /><p>{siteConfig.seoDefaultDescription}</p></div>
-        {nav.length > 0 && <div><h2>探索 {brandName}</h2>{nav.map((item) => <a href={item.href}>{item.label}</a>)}</div>}
-        {capabilities.leadForm && <div><h2>开始交流</h2><a href="/contact">联系我们</a><a href="/products">浏览产品</a><a href="/news">资讯动态</a></div>}
+        {nav.length > 0 && <div><h2>{t.exploreBrand(brandName)}</h2>{nav.map((item) => <a href={item.href}>{item.label}</a>)}</div>}
+        {capabilities.leadForm && <div><h2>{t.startConversationHeading}</h2><a href={localizePath("/contact", locale)}>{t.contactUs}</a><a href={localizePath("/products", locale)}>{t.browseProducts}</a><a href={localizePath("/news", locale)}>{t.newsInsights}</a></div>}
       </div>
-      <div class="container footer-bottom"><span>© {new Date().getFullYear()} {brandName}. 保留所有权利。</span><nav aria-label="页脚导航">{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav><span>Powered by Klozon.</span></div>
+      <div class="container footer-bottom"><span>{t.allRightsReserved(new Date().getFullYear(), brandName)}</span><nav aria-label={t.footerNavLabel}>{footerNav.map((item) => <a href={item.href}>{item.label}</a>)}</nav><span>Powered by Klozon.</span></div>
     </footer>
     <script>
       const header = document.querySelector(".site-header");
@@ -107,6 +122,7 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
   .site-menu a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); transition: color 160ms ease; }
   .site-menu a:hover, .site-menu a[aria-current="page"] { color: var(--ink); }
   .site-menu a[aria-current="page"] { border-bottom: 2px solid var(--orange); }
+  .header-actions { display: inline-flex; align-items: center; gap: var(--space-md); }
   .header-contact { display: inline-flex; align-items: center; gap: var(--space-sm); border-bottom: 1px solid var(--ink); padding-block: var(--space-xs); font-size: 0.85rem; transition: color 160ms ease, border-color 160ms ease; }
   .header-contact:hover { color: var(--color-accent-strong); border-color: var(--color-accent-strong); }
   .menu-button { display: none; align-items: center; gap: var(--space-sm); min-height: 44px; padding-inline: var(--space-sm); border-radius: var(--radius-small); background: transparent; border: 0; color: var(--ink); anchor-name: --menu-button; transition: background-color 160ms ease; }

@@ -4,17 +4,20 @@ import ContactCta from "../components/ContactCta.astro";
 import Pagination from "../components/Pagination.astro";
 import StoryCard from "../components/StoryCard.astro";
 import type { Story } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 import { buildPageHref, getPageNumber } from "../lib/pagination";
 
 const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const siteUrl = getSiteUrl(Astro.url);
 const page = getPageNumber(Astro.url);
 const activeCategory = Astro.url.searchParams.get("category") || "";
 const pageSize = 9;
 
 const [siteConfig, storiesRes] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   klz.list("story", {
     fields: "@card",
     page,
@@ -26,28 +29,28 @@ const [siteConfig, storiesRes] = await Promise.all([
 
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const stories = storiesRes.data as Story[];
+const stories = localizeList(storiesRes.data as Story[], locale);
 const total = storiesRes.meta?.total ?? stories.length;
 const totalPages = Math.max(1, Math.ceil(total / pageSize));
 const categories = [...new Set(stories.map((item) => item.category).filter(Boolean))] as string[];
 ---
 
 <BaseLayout
-  title={`深度内容 | ${brand}`}
-  description={`${brand} 专题全部深度报道与精选篇章。`}
-  canonical={`${siteUrl}/stories`}
+  title={`${t.footerStories} | ${brand}`}
+  description={t.storiesDescription(brand)}
+  canonical={`${siteUrl}${localizePath("/stories", locale)}`}
   siteConfig={siteConfig}
 >
   <section class="page-hero">
     <div class="container">
       <p class="eyebrow">TOPIC STORIES</p>
-      <h1>深度内容</h1>
-      <p>围绕本专题的核心议题，按主题沉淀的深度报道、方法拆解与实践案例。</p>
+      <h1>{t.footerStories}</h1>
+      <p>{t.storiesIntro}</p>
       {categories.length > 0 && (
-        <nav class="category-bar" aria-label="内容分类筛选">
-          <a class:list={["cat-pill", { "is-active": !activeCategory }]} href="/stories">全部</a>
+        <nav class="category-bar" aria-label={t.categoryFilterLabel}>
+          <a class:list={["cat-pill", { "is-active": !activeCategory }]} href={localizePath("/stories", locale)}>{t.allCategories}</a>
           {categories.map((cat) => (
-            <a class:list={["cat-pill", { "is-active": activeCategory === cat }]} href={`/stories?category=${encodeURIComponent(cat)}`}>
+            <a class:list={["cat-pill", { "is-active": activeCategory === cat }]} href={`${localizePath("/stories", locale)}?category=${encodeURIComponent(cat)}`}>
               {cat}
             </a>
           ))}
@@ -74,7 +77,7 @@ const categories = [...new Set(stories.map((item) => item.category).filter(Boole
           )}
         </>
       ) : (
-        <p class="empty-state">暂无已发布的专题篇章。</p>
+        <p class="empty-state">{t.emptyStories}</p>
       )}
     </div>
   </section>

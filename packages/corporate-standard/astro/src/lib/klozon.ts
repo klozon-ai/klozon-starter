@@ -1,5 +1,6 @@
 import { createAstroKlozonClient } from "@klozon/astro";
 import type { SiteConfig } from "../klozon-types";
+import { getDefaultLocale, localizeRecord, type Locale } from "./i18n";
 
 /**
  * Capability flags resolved for rendering. Names are declarative data, so any
@@ -44,27 +45,54 @@ export interface PageSection {
   items?: { title: string; text: string; href: string }[];
 }
 
-const DEFAULT_SITE_CONFIG: SiteConfig = {
-  slug: "site-config",
-  title: "Klozon Site",
-  brandName: "Klozon",
-  siteType: "corporate-showcase",
-  capabilities: {
-    auth: CAPABILITY_DEFAULTS.auth,
-    commerce: CAPABILITY_DEFAULTS.commerce,
-    leadForm: CAPABILITY_DEFAULTS.leadForm,
-    aiSupport: CAPABILITY_DEFAULTS.aiSupport,
+const DEFAULT_SITE_CONFIG_BY_LOCALE: Record<Locale, SiteConfig> = {
+  "zh-CN": {
+    slug: "site-config",
+    title: "Klozon Site",
+    brandName: "Klozon",
+    siteType: "corporate-showcase",
+    capabilities: {
+      auth: CAPABILITY_DEFAULTS.auth,
+      commerce: CAPABILITY_DEFAULTS.commerce,
+      leadForm: CAPABILITY_DEFAULTS.leadForm,
+      aiSupport: CAPABILITY_DEFAULTS.aiSupport,
+    },
+    headerNav: [
+      { id: "nav_home", label: "首页", href: "/" },
+      { id: "nav_products", label: "产品中心", href: "/products" },
+      { id: "nav_news", label: "资讯动态", href: "/news" },
+      { id: "nav_about", label: "关于我们", href: "/about" },
+    ],
+    footerNav: [],
+    seoDefaultTitle: "Klozon Site",
+    seoDefaultDescription: "由 Klozon 驱动的现代内容站点。",
   },
-  headerNav: [
-    { id: "nav_home", label: "首页", href: "/" },
-    { id: "nav_products", label: "产品中心", href: "/products" },
-    { id: "nav_news", label: "资讯动态", href: "/news" },
-    { id: "nav_about", label: "关于我们", href: "/about" },
-  ],
-  footerNav: [],
-  seoDefaultTitle: "Klozon Site",
-  seoDefaultDescription: "由 Klozon 驱动的现代内容站点。",
+  en: {
+    slug: "site-config",
+    title: "Klozon Site",
+    brandName: "Klozon",
+    siteType: "corporate-showcase",
+    capabilities: {
+      auth: CAPABILITY_DEFAULTS.auth,
+      commerce: CAPABILITY_DEFAULTS.commerce,
+      leadForm: CAPABILITY_DEFAULTS.leadForm,
+      aiSupport: CAPABILITY_DEFAULTS.aiSupport,
+    },
+    headerNav: [
+      { id: "nav_home", label: "Home", href: "/" },
+      { id: "nav_products", label: "Products", href: "/products" },
+      { id: "nav_news", label: "News", href: "/news" },
+      { id: "nav_about", label: "About", href: "/about" },
+    ],
+    footerNav: [],
+    seoDefaultTitle: "Klozon Site",
+    seoDefaultDescription: "Modern content website powered by Klozon.",
+  },
 };
+
+export function getDefaultSiteConfig(locale: Locale = getDefaultLocale()): SiteConfig {
+  return DEFAULT_SITE_CONFIG_BY_LOCALE[locale] ?? DEFAULT_SITE_CONFIG_BY_LOCALE["zh-CN"];
+}
 
 function getMediaBaseUrl(): string {
   return process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "";
@@ -83,12 +111,13 @@ export function getSiteUrl(requestUrl: URL): string {
   return process.env.PUBLIC_SITE_URL || import.meta.env.PUBLIC_SITE_URL || requestUrl.origin;
 }
 
-export async function fetchSiteConfig(): Promise<SiteConfig> {
+export async function fetchSiteConfig(locale: Locale = getDefaultLocale()): Promise<SiteConfig> {
+  const fallback = getDefaultSiteConfig(locale);
   const response = await getKlozonClient().singleton("site_config", {
     fields: "@detail",
-    fallback: DEFAULT_SITE_CONFIG,
+    fallback,
   });
-  return response.data ?? DEFAULT_SITE_CONFIG;
+  return localizeRecord(response.data ?? fallback, locale);
 }
 
 export function getBrandName(siteConfig: SiteConfig): string {

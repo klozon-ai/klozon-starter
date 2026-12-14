@@ -1,20 +1,24 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { TeamMember } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
-  fetchSiteConfig(),
+  fetchSiteConfig(locale),
   getKlozonClient().list("team_member", { fields: "@detail", pageSize: 50, fallback: [] }),
 ]);
+const members = localizeList(res.data, locale);
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`顾问团队 · ${brand}`} canonical={`${getSiteUrl(Astro.url)}/team`} siteConfig={siteConfig}>
+<BaseLayout title={`${t.footerTeam} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/team", locale)}`} siteConfig={siteConfig}>
   <section class="container section">
-    <h1>顾问团队</h1>
+    <h1>{t.footerTeam}</h1>
     <div class="grid">
-      {res.data.map((member: TeamMember) => (
+      {members.map((member: TeamMember) => (
         <article class="card">
           <h2>{member.title}</h2>
           <p class="meta">{member.role}{member.practiceArea ? ` · ${member.practiceArea}` : ""}</p>

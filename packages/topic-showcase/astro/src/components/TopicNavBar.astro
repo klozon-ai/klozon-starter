@@ -1,4 +1,6 @@
 ---
+import { getLocale, getMessages } from "../lib/i18n";
+
 export interface TopicChapterLink {
   id: string;
   label: string;
@@ -12,9 +14,10 @@ interface Props {
 }
 
 const { chapters, ctaLabel, ctaHref } = Astro.props;
+const t = getMessages(getLocale(Astro.locals));
 ---
 
-<nav class="topic-subnav" aria-label="专题章节导航">
+<nav class="topic-subnav" aria-label={t.chapterNavLabel}>
   <div class="container subnav-inner">
     <ul class="subnav-list">
       {chapters.map((chapter, index) => (
