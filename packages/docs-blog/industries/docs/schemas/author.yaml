@@ -21,6 +21,9 @@ fields:
     type: string
     media: true
     description: Relative media key for avatar image
+  i18n:
+    type: json
+    description: Optional locale overrides for author profile
 fieldSets:
-  card: ["id", "slug", "title", "role", "avatar"]
-  detail: ["id", "slug", "title", "role", "bio", "avatar"]
+  card: ["id", "slug", "title", "role", "avatar", "i18n"]
+  detail: ["id", "slug", "title", "role", "bio", "avatar", "i18n"]

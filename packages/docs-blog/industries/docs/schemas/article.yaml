@@ -31,6 +31,9 @@ fields:
   body:
     type: text
     description: Article content in Markdown or plain text
+  i18n:
+    type: json
+    description: Optional locale overrides for article content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "author", "tags", "coverImage", "readingTime"]
-  detail: ["id", "slug", "title", "summary", "author", "tags", "coverImage", "readingTime", "body"]
+  card: ["id", "slug", "title", "summary", "author", "tags", "coverImage", "readingTime", "i18n"]
+  detail: ["id", "slug", "title", "summary", "author", "tags", "coverImage", "readingTime", "body", "i18n"]

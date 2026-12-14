@@ -19,6 +19,9 @@ fields:
     type: text
     required: true
     description: Answer body
+  i18n:
+    type: json
+    description: Optional locale overrides for question and answer
 fieldSets:
-  card: ["id", "slug", "title", "category", "answer"]
-  detail: ["id", "slug", "title", "category", "answer"]
+  card: ["id", "slug", "title", "category", "answer", "i18n"]
+  detail: ["id", "slug", "title", "category", "answer", "i18n"]

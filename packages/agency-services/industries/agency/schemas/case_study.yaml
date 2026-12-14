@@ -35,6 +35,9 @@ fields:
   body:
     type: text
     description: Full narrative of challenge, approach, and outcome
+  i18n:
+    type: json
+    description: Optional locale overrides for case study content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "client", "industry", "coverImage", "featured"]
-  detail: ["id", "slug", "title", "summary", "client", "industry", "metrics", "coverImage", "featured", "body"]
+  card: ["id", "slug", "title", "summary", "client", "industry", "coverImage", "featured", "i18n"]
+  detail: ["id", "slug", "title", "summary", "client", "industry", "metrics", "coverImage", "featured", "body", "i18n"]

@@ -64,7 +64,7 @@ fields:
     type: json
     description: Optional locale overrides for marketing copy and specifications
 fieldSets:
-  card: ["id", "slug", "title", "summary", "price", "currency", "coverImage", "featured"]
+  card: ["id", "slug", "title", "summary", "price", "currency", "coverImage", "featured", "i18n"]
   detail: ["id", "slug", "title", "summary", "price", "currency", "warranty", "sku", "coverImage", "gallery", "category", "specs", "body", "published_at", "i18n"]
 relations:
   category:

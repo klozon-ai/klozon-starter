@@ -35,6 +35,9 @@ fields:
   body:
     type: text
     description: Full story body content
+  i18n:
+    type: json
+    description: Optional locale overrides for story content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "category", "coverImage", "author", "readTime", "featured"]
-  detail: ["id", "slug", "title", "summary", "category", "coverImage", "author", "readTime", "featured", "body"]
+  card: ["id", "slug", "title", "summary", "category", "coverImage", "author", "readTime", "featured", "i18n"]
+  detail: ["id", "slug", "title", "summary", "category", "coverImage", "author", "readTime", "featured", "body", "i18n"]

@@ -28,6 +28,9 @@ fields:
   body:
     type: text
     description: Full service methodology and details
+  i18n:
+    type: json
+    description: Optional locale overrides for service content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "practiceArea", "coverImage"]
-  detail: ["id", "slug", "title", "summary", "practiceArea", "deliverables", "coverImage", "body"]
+  card: ["id", "slug", "title", "summary", "practiceArea", "coverImage", "i18n"]
+  detail: ["id", "slug", "title", "summary", "practiceArea", "deliverables", "coverImage", "body", "i18n"]

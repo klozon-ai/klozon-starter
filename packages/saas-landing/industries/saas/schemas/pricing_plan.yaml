@@ -37,6 +37,9 @@ fields:
   features:
     type: array
     description: Included feature bullets
+  i18n:
+    type: json
+    description: Optional locale overrides for pricing tier copy
 fieldSets:
-  card: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "highlighted", "ctaLabel", "ctaHref", "features"]
-  detail: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "highlighted", "ctaLabel", "ctaHref", "features"]
+  card: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "highlighted", "ctaLabel", "ctaHref", "features", "i18n"]
+  detail: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "highlighted", "ctaLabel", "ctaHref", "features", "i18n"]

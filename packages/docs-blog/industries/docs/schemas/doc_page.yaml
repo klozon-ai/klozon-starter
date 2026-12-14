@@ -24,6 +24,9 @@ fields:
   body:
     type: text
     description: Documentation content in Markdown or plain text
+  i18n:
+    type: json
+    description: Optional locale overrides for documentation content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "section", "order"]
-  detail: ["id", "slug", "title", "summary", "section", "order", "body"]
+  card: ["id", "slug", "title", "summary", "section", "order", "i18n"]
+  detail: ["id", "slug", "title", "summary", "section", "order", "body", "i18n"]

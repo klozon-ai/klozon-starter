@@ -25,6 +25,9 @@ fields:
   bio:
     type: text
     description: Short professional biography
+  i18n:
+    type: json
+    description: Optional locale overrides for team member profile
 fieldSets:
-  card: ["id", "slug", "title", "role", "practiceArea", "avatar"]
-  detail: ["id", "slug", "title", "role", "practiceArea", "avatar", "bio"]
+  card: ["id", "slug", "title", "role", "practiceArea", "avatar", "i18n"]
+  detail: ["id", "slug", "title", "role", "practiceArea", "avatar", "bio", "i18n"]

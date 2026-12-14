@@ -21,6 +21,9 @@ fields:
   role:
     type: string
     description: Spokesperson title
+  i18n:
+    type: json
+    description: Optional locale overrides for testimonial content
 fieldSets:
-  card: ["id", "slug", "title", "quote", "company", "role"]
-  detail: ["id", "slug", "title", "quote", "company", "role"]
+  card: ["id", "slug", "title", "quote", "company", "role", "i18n"]
+  detail: ["id", "slug", "title", "quote", "company", "role", "i18n"]

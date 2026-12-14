@@ -26,6 +26,9 @@ fields:
   body:
     type: text
     description: Full release notes in Markdown or plain text
+  i18n:
+    type: json
+    description: Optional locale overrides for release notes
 fieldSets:
-  card: ["id", "slug", "title", "summary", "versionTag", "releaseType"]
-  detail: ["id", "slug", "title", "summary", "versionTag", "releaseType", "body"]
+  card: ["id", "slug", "title", "summary", "versionTag", "releaseType", "i18n"]
+  detail: ["id", "slug", "title", "summary", "versionTag", "releaseType", "body", "i18n"]

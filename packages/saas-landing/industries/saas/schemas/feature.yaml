@@ -28,6 +28,9 @@ fields:
   body:
     type: text
     description: Detailed feature description
+  i18n:
+    type: json
+    description: Optional locale overrides for feature content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "category", "icon", "highlight"]
-  detail: ["id", "slug", "title", "summary", "category", "icon", "highlight", "body"]
+  card: ["id", "slug", "title", "summary", "category", "icon", "highlight", "i18n"]
+  detail: ["id", "slug", "title", "summary", "category", "icon", "highlight", "body", "i18n"]

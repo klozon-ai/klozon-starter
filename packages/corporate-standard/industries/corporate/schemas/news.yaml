@@ -39,5 +39,5 @@ fields:
     type: json
     description: Optional locale overrides for article content and category
 fieldSets:
-  card: ["id", "slug", "title", "summary", "author", "category", "coverImage", "published_at"]
+  card: ["id", "slug", "title", "summary", "author", "category", "coverImage", "published_at", "i18n"]
   detail: ["id", "slug", "title", "summary", "author", "category", "coverImage", "body", "published_at", "i18n"]

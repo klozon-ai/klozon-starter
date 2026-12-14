@@ -11,8 +11,8 @@ export const onRequest = defineMiddleware((context, next) => {
   const defaultLocale = getDefaultLocale();
 
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/_astro/")) {
-    context.locals.locale = defaultLocale;
-    context.locals.basePath = url.pathname;
+    context.locals.locale ??= defaultLocale;
+    context.locals.basePath ??= url.pathname;
     return next();
   }
 
@@ -39,7 +39,8 @@ export const onRequest = defineMiddleware((context, next) => {
     return context.rewrite(`${strippedPath}${url.search}`);
   }
 
-  context.locals.locale = defaultLocale;
-  context.locals.basePath = url.pathname;
+  // Preserve locale/basePath set prior to an internal context.rewrite() pass.
+  context.locals.locale ??= defaultLocale;
+  context.locals.basePath ??= url.pathname;
   return next();
 });

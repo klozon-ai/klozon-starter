@@ -14,6 +14,9 @@ fields:
   description:
     type: text
     description: Optional tag description
+  i18n:
+    type: json
+    description: Optional locale overrides for tag label and description
 fieldSets:
-  card: ["id", "slug", "title"]
-  detail: ["id", "slug", "title", "description"]
+  card: ["id", "slug", "title", "i18n"]
+  detail: ["id", "slug", "title", "description", "i18n"]

@@ -31,6 +31,9 @@ fields:
   body:
     type: text
     description: Extended context for the highlights page
+  i18n:
+    type: json
+    description: Optional locale overrides for highlight content
 fieldSets:
-  card: ["id", "slug", "title", "summary", "metric", "tag", "coverImage", "sortOrder"]
-  detail: ["id", "slug", "title", "summary", "metric", "tag", "coverImage", "sortOrder", "body"]
+  card: ["id", "slug", "title", "summary", "metric", "tag", "coverImage", "sortOrder", "i18n"]
+  detail: ["id", "slug", "title", "summary", "metric", "tag", "coverImage", "sortOrder", "body", "i18n"]
