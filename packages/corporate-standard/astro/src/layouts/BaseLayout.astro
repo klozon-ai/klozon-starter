@@ -116,8 +116,7 @@ function isCurrent(href: string) {
 <style>
   .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); transition: box-shadow 200ms ease, background-color 200ms ease; }
   .site-header.is-scrolled { background: color-mix(in srgb, var(--paper) 95%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent); }
-  .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 84px; gap: var(--space-xl); transition: min-height 200ms ease; }
-  .site-header.is-scrolled .header-inner { min-height: 68px; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 84px; gap: var(--space-xl); }
   .header-inner > * { flex-shrink: 0; white-space: nowrap; }
   nav { display: flex; }
   .site-menu { display: flex; align-items: center; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
