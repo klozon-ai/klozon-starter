@@ -1,33 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f1210" />
-      <stop offset="52%" stop-color="#19201c" />
-      <stop offset="100%" stop-color="#2b1e16" />
-    </linearGradient>
-    <radialGradient id="glowA" cx="76%" cy="28%" r="48%">
-      <stop offset="0%" stop-color="#ed743c" stop-opacity="0.58" />
-      <stop offset="48%" stop-color="#a64d27" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#0f1210" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="glowB" cx="22%" cy="82%" r="44%">
-      <stop offset="0%" stop-color="#4e7a68" stop-opacity="0.34" />
-      <stop offset="60%" stop-color="#1a2722" stop-opacity="0.12" />
-      <stop offset="100%" stop-color="#0f1210" stop-opacity="0" />
-    </radialGradient>
-    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
-      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#f7f7f2" stroke-opacity="0.06" stroke-width="1" />
+    <pattern id="editorial-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#f7f7f2" stroke-opacity="0.05" stroke-width="1" />
     </pattern>
   </defs>
-  <rect width="1920" height="1080" fill="url(#bg)" />
-  <rect width="1920" height="1080" fill="url(#grid)" />
-  <rect width="1920" height="1080" fill="url(#glowA)" />
-  <rect width="1920" height="1080" fill="url(#glowB)" />
-  <g fill="none" stroke="#f7f7f2" stroke-opacity="0.14">
-    <circle cx="1440" cy="360" r="240" stroke-width="1.2" />
-    <circle cx="1440" cy="360" r="360" stroke-width="0.9" stroke-dasharray="6 10" />
-    <circle cx="1440" cy="360" r="490" stroke-width="0.7" stroke-opacity="0.08" />
-  </g>
-  <path d="M 1020 1080 L 1440 360 L 1920 680" fill="none" stroke="#ed743c" stroke-opacity="0.28" stroke-width="1.5" />
-  <path d="M 0 840 Q 480 680 960 760 T 1920 620" fill="none" stroke="#f7f7f2" stroke-opacity="0.12" stroke-width="1.2" />
+  <rect width="1920" height="1080" fill="#141715" />
+  <rect width="1920" height="1080" fill="url(#editorial-grid)" />
+  <line x1="1200" y1="0" x2="1200" y2="1080" stroke="#f7f7f2" stroke-opacity="0.08" stroke-width="1" />
+  <line x1="0" y1="720" x2="1920" y2="720" stroke="#f7f7f2" stroke-opacity="0.08" stroke-width="1" />
+  <rect x="1200" y="240" width="480" height="480" fill="none" stroke="#f7f7f2" stroke-opacity="0.12" stroke-width="1" />
+  <line x1="1200" y1="720" x2="1680" y2="240" stroke="#ed743c" stroke-opacity="0.28" stroke-width="1" />
 </svg>

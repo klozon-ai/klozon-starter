@@ -43,9 +43,9 @@ const brand = getBrandName(siteConfig);
 <style>
   .section { padding-block: var(--space-3xl); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
-  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-sm); }
-  .card.featured { border-color: var(--color-accent); }
-  .price { font-size: 1.75rem; font-weight: 700; margin: 0; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-small); padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-sm); background: var(--paper); }
+  .card.featured { border-color: var(--border-strong); border-top: 2px solid var(--color-accent); background: var(--surface-subtle); }
+  .price { font: 600 1.75rem/1.2 var(--mono); letter-spacing: -0.03em; margin: 0; }
   .btn { margin-top: auto; display: inline-block; text-align: center; padding: 0.65rem 1rem; border-radius: var(--radius-small); background: var(--color-accent); color: var(--color-accent-text); }
   .faq { margin-top: var(--space-3xl); }
   .faq details { border-bottom: 1px solid var(--line); padding-block: var(--space-md); }

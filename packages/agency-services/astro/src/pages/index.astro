@@ -35,10 +35,10 @@ const capabilities = getCapabilities(siteConfig);
   {services.length > 0 && (
     <section class="container section">
       <div class="section-head"><h2>{t.footerServices}</h2><a class="section-link" href={localizePath("/services", locale)}>{t.allServices} <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
-      <div class="grid">
-        {services.map((item: Service) => (
-          <a class="card" href={localizePath(`/services/${item.slug}`, locale)}>
-            {item.practiceArea && <span class="badge">{item.practiceArea}</span>}
+      <div class="service-grid">
+        {services.map((item: Service, index: number) => (
+          <a class="service-item" href={localizePath(`/services/${item.slug}`, locale)}>
+            <span class="item-index">{item.practiceArea || String(index + 1).padStart(2, "0")}</span>
             <h3>{item.title}</h3>
             {item.summary && <p>{item.summary}</p>}
           </a>
@@ -50,9 +50,9 @@ const capabilities = getCapabilities(siteConfig);
   {cases.length > 0 && (
     <section class="container section">
       <div class="section-head"><h2>{t.featuredCases}</h2><a class="section-link" href={localizePath("/cases", locale)}>{t.allCases} <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
-      <div class="grid">
+      <div class="case-grid">
         {cases.map((item: CaseStudy) => (
-          <a class="card" href={localizePath(`/cases/${item.slug}`, locale)}>
+          <a class="case-card" href={localizePath(`/cases/${item.slug}`, locale)}>
             {item.industry && <span class="badge">{item.industry}</span>}
             <h3>{item.title}</h3>
             {item.summary && <p>{item.summary}</p>}
@@ -65,9 +65,9 @@ const capabilities = getCapabilities(siteConfig);
   {testimonials.length > 0 && (
     <section class="container section">
       <h2>{t.testimonialsHeading}</h2>
-      <div class="grid">
+      <div class="quote-grid">
         {testimonials.map((item: Testimonial) => (
-          <blockquote class="card">
+          <blockquote class="quote-item">
             <p>“{item.quote}”</p>
             <footer>{item.title}{item.company ? ` · ${item.company}` : ""}</footer>
           </blockquote>
@@ -80,22 +80,33 @@ const capabilities = getCapabilities(siteConfig);
 </BaseLayout>
 
 <style>
-  .hero { padding-block: var(--space-4xl); max-width: 52rem; }
-  .hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); margin: 0 0 var(--space-md); }
-  .hero p { font-size: 1.15rem; color: var(--muted); }
+  .hero { padding-block: var(--space-section) var(--space-3xl); max-width: 58rem; border-bottom: 1px solid var(--line); }
+  .hero h1 { font-size: clamp(2.5rem, 1.8rem + 3.2vw, 4.6rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.045em; margin: 0 0 var(--space-md); }
+  .hero p { max-width: 40rem; font-size: 1.1rem; color: var(--muted); margin: 0; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xl); }
-  .btn-primary, .btn-secondary { display: inline-flex; align-items: center; padding: 0.75rem 1.25rem; border-radius: var(--radius-small); font-weight: 500; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+  .btn-primary, .btn-secondary { display: inline-flex; align-items: center; padding: 0.75rem 1.35rem; border-radius: var(--radius-small); font-weight: 500; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
   .btn-primary { background: var(--color-accent); color: var(--color-accent-text); }
   .btn-primary:hover { background: var(--color-accent-hover); }
   .btn-secondary { border: 1px solid var(--border-strong); }
   .btn-secondary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .section { padding-block: var(--space-2xl); }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-lg); }
-  .section-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); transition: color 160ms ease; }
+  .section { padding-block: var(--space-3xl); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-xl); }
+  .section-head h2, .section > h2 { margin: 0; font-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.4rem); font-weight: 500; letter-spacing: -0.035em; }
+  .section-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.9rem; transition: color 160ms ease; }
   .section-link:hover { color: var(--ink); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
-  .card { display: block; border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); margin: 0; background: var(--paper); transition: border-color 180ms ease, box-shadow 180ms ease; }
-  .card:hover { border-color: var(--border-strong); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 6%, transparent); }
-  .badge { font-size: 0.75rem; color: var(--color-accent); }
-  blockquote footer { margin-top: var(--space-sm); color: var(--muted); font-size: 0.85rem; }
+  .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-xl) var(--space-2xl); border-top: 1px solid var(--line); padding-top: var(--space-xl); }
+  .service-item { display: block; padding-bottom: var(--space-md); border-bottom: 1px solid transparent; transition: border-color 180ms ease; }
+  .service-item:hover { border-bottom-color: var(--border-strong); }
+  .service-item h3 { margin: var(--space-sm) 0 var(--space-xs); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.02em; }
+  .service-item p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+  .item-index, .badge { font: 500 0.72rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-strong); }
+  .case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg); }
+  .case-card { display: block; border: 1px solid var(--line); border-radius: var(--radius-small); padding: var(--space-xl); background: var(--surface-subtle); transition: border-color 180ms ease; }
+  .case-card:hover { border-color: var(--border-strong); }
+  .case-card h3 { margin: var(--space-sm) 0 var(--space-xs); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.025em; }
+  .case-card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+  .quote-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-xl); margin-top: var(--space-xl); }
+  .quote-item { margin: 0; padding-left: var(--space-lg); border-left: 2px solid var(--color-accent); }
+  .quote-item p { margin: 0; font-size: 1rem; line-height: 1.7; }
+  blockquote footer { margin-top: var(--space-sm); color: var(--muted); font: 400 0.82rem/1.4 var(--mono); }
 </style>
