@@ -96,12 +96,12 @@ frontend.
 1. Edit the starter in `packages/corporate-standard/` directly.
 2. Keep every version declaration aligned: `package.json`, `template.yaml`
    (both the starter `version` and `frameworks.<name>.version`), both
-   `template.manifest.json` copies, and `registry/starters.json`.
+   `template.manifest.json` copies, and `dist/starters.json` (after packing).
    `registry/package.test.mjs` fails when any of them disagrees.
 3. Run `./scripts/pack.sh` (or `./scripts/pack.sh --source <https-url>` when
    changing the hosting URL). It packs into
-   `artifacts/corporate-standard-<version>.tgz`, checks archive safety,
-   computes `sha256-...`, and updates `registry/starters.json`.
+   `dist/artifacts/corporate-standard-<version>.tgz`, checks archive safety,
+   computes `sha256-...`, and updates `dist/starters.json`.
 4. Verify the contract and local HTTP download:
 
    ```sh
@@ -110,9 +110,9 @@ frontend.
    ```
 
 5. If hosted outside this repo, upload the `.tgz` to the URL in
-   `registry/starters.json` and confirm it is reachable. Never overwrite a
+   `dist/starters.json` and confirm it is reachable. Never overwrite a
    released version URL with different bytes without updating `integrity`.
-6. Copy `registry/starters.json` to the `klozon-releases` repository root and
+6. Copy `dist/starters.json` to the `klozon-releases` repository root and
    push to `main`. Clients pick up the update without a new CLI release.
    Other/community starters need no curated entry: users select `Other` and
    enter an HTTPS URL with a trusted `sha256-...` integrity value (or an npm

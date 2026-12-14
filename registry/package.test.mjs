@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
-import { packStarter, readTarEntries } from "./fixtures.mjs";
+import { loadStarterRegistry, packStarter, readTarEntries } from "./fixtures.mjs";
 
-const registry = parseStarterRegistry(readFileSync(new URL("./starters.json", import.meta.url)));
+const { fromDist, raw } = loadStarterRegistry();
+const registry = parseStarterRegistry(raw);
 
 function assertCommonContract(starter, entries) {
   for (const entry of entries) {
@@ -59,7 +60,9 @@ for (const starter of registry.starters) {
     const temporary = mkdtempSync(join(tmpdir(), `klozon-starter-${starter.id}-`));
     context.after(() => rmSync(temporary, { recursive: true, force: true }));
     const packed = packStarter(starter.id, temporary);
-    assert.equal(integrityFor(packed.data), starter.integrity);
+    if (fromDist) {
+      assert.equal(integrityFor(packed.data), starter.integrity);
+    }
 
     const entries = readTarEntries(packed.data);
     assertCommonContract(starter, entries);

@@ -10,6 +10,7 @@ import {
   parseStarterRegistry,
   validIdentifier,
 } from "./contract.mjs";
+import { loadStarterRegistry } from "./fixtures.mjs";
 
 /**
  * Cross-repository drift guard.
@@ -93,8 +94,8 @@ test("registry limits and name rule match @klozon/create-site", (context) => {
   }
 });
 
-test("the committed curated registry passes every shared rule", () => {
-  const registry = parseStarterRegistry(readFileSync(new URL("./starters.json", import.meta.url)));
+test("the generated or fallback curated registry passes every shared rule", () => {
+  const registry = parseStarterRegistry(loadStarterRegistry().raw);
   const starter = registry.starters[0];
 
   assert.ok(starter.frameworks.length > 0, "engine requires a non-empty frameworks array");

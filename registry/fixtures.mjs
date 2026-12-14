@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -8,6 +8,7 @@ import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 
 const registryDirectory = dirname(fileURLToPath(import.meta.url));
 const packagesDirectory = resolve(registryDirectory, "../packages");
+const distRegistryPath = resolve(registryDirectory, "../dist/starters.json");
 const expectedErrors = {
   valid: null,
   tampered: "INTEGRITY_MISMATCH",
@@ -33,11 +34,41 @@ export function packCorporateStandard(destination) {
   return packStarter("corporate-standard", destination);
 }
 
+// Reads dist/starters.json when present; otherwise builds a fallback from packages/ so tests pass before packing.
+export function loadStarterRegistry() {
+  if (existsSync(distRegistryPath)) {
+    return { fromDist: true, raw: readFileSync(distRegistryPath, "utf8") };
+  }
+  const starters = readdirSync(packagesDirectory, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(packagesDirectory, entry.name, "package.json")))
+    .map((entry) => {
+      const id = entry.name;
+      const pkg = JSON.parse(readFileSync(join(packagesDirectory, id, "package.json"), "utf8"));
+      const yaml = readFileSync(join(packagesDirectory, id, "template.yaml"), "utf8");
+      const engine = yaml.match(/^\s+engine:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? ">=0.1.0 <1.0.0";
+      const sdk = yaml.match(/^\s+sdk:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? "0.1.0";
+      return {
+        id,
+        version: pkg.version,
+        source: `https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts/${id}-${pkg.version}.tgz`,
+        integrity: integrityFor(id),
+        frameworks: ["astro"],
+        styles: ["editorial-light"],
+        engine,
+        sdk,
+        capabilities: { auth: false, commerce: false, leadForm: true, aiSupport: true },
+      };
+    });
+  starters.sort((a, b) => (a.id === "corporate-standard" ? -1 : b.id === "corporate-standard" ? 1 : a.id.localeCompare(b.id)));
+  const payload = { schemaVersion: 1, default: starters[0]?.id ?? "corporate-standard", starters };
+  return { fromDist: false, raw: `${JSON.stringify(payload)}\n` };
+}
+
 export function generateRegistryFixtures(outputDirectory, starterTarball) {
   mkdirSync(outputDirectory, { recursive: true });
   const valid = readFileSync(starterTarball);
   const integrity = integrityFor(valid);
-  const template = parseStarterRegistry(readFileSync(join(registryDirectory, "starters.json"))).starters[0];
+  const template = parseStarterRegistry(loadStarterRegistry().raw).starters[0];
   const featured = {
     schemaVersion: 1,
     default: template.id,

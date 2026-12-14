@@ -13,11 +13,11 @@ catalog. It is independent of the Klozon engine repository.
   - `packages/docs-blog/`
   - `packages/agency-services/`
   - `packages/topic-showcase/`
-- `artifacts/` — versioned `.tgz` archives served over HTTPS.
-- `registry/` — curated catalog (`starters.json`), shared security fixtures, and
-  the contract parser used by both the Go CLI and `@klozon/create-site`.
-- `scripts/pack.sh` — pack `.tgz` into `artifacts/`, run safety checks, compute
-  the `sha256-...` digest, and update `registry/starters.json` (no npm publish).
+- `dist/` — uncommitted pack output (`starters.json` and `artifacts/*.tgz`).
+- `registry/` — shared security fixtures and the contract parser used by both
+  the Go CLI and `@klozon/create-site`.
+- `scripts/pack.sh` — pack `.tgz` into `dist/artifacts/`, run safety checks,
+  compute the `sha256-...` digest, and update `dist/starters.json` (no npm publish).
 
 ## Update a starter
 
@@ -32,8 +32,8 @@ point to any HTTPS host (GitHub raw, Releases, CDN, OSS, etc.).
 pnpm --dir registry test
 ```
 
-Copy `artifacts/*.tgz` to `klozon-releases/artifacts/` (or upload to the URL
-configured in `registry/starters.json`), then copy `registry/starters.json` to
+Copy `dist/artifacts/*.tgz` to `klozon-releases/artifacts/` (or upload to the URL
+configured in `dist/starters.json`), then copy `dist/starters.json` to
 the root of `klozon-releases` and push so `klz` and `@klozon/create-site` pick
 it up together.
 

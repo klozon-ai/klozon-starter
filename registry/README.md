@@ -22,7 +22,7 @@ integrity (version-pinned `npm:` identifiers remain accepted for compatibility).
 Because the digest pins the tarball bytes, `source` can be swapped to any HTTPS
 host (GitHub raw, Releases, CDN, OSS, etc.) without changing client verification.
 HTTP fixture entries may use a relative tarball URL so the same contract can be
-served locally. Copy `registry/starters.json` to the root of `klozon-releases`
+served locally. Copy `dist/starters.json` to the root of `klozon-releases`
 only after the target `.tgz` URL is reachable.
 
 `fixtures.mjs` packs the official starter and deterministically creates a valid

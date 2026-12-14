@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pack starter package(s) under packages/<starter-id> into artifacts/ and refresh registry/starters.json.
+# Pack starter package(s) under packages/<starter-id> into dist/artifacts/ and refresh dist/starters.json.
 #
 # Starters are distributed as versioned HTTPS .tgz tarballs pinned by sha256
 # integrity (no npm publish required). Only @klozon/* SDK packages are published
@@ -12,8 +12,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARTIFACTS_DIR="$ROOT/artifacts"
-REGISTRY_FILE="$ROOT/registry/starters.json"
+DIST_DIR="$ROOT/dist"
+ARTIFACTS_DIR="$DIST_DIR/artifacts"
+REGISTRY_FILE="$DIST_DIR/starters.json"
 DEFAULT_SOURCE_BASE="https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts"
 DEFAULT_RELEASES_DIR="$ROOT/../klozon-releases"
 
@@ -223,7 +224,7 @@ else
   pack_one "$STARTER_ID" "$SOURCE_OVERRIDE"
 fi
 
-echo "OK: updated registry/starters.json"
+echo "OK: updated dist/starters.json"
 
 COPIED_TO_RELEASES=false
 if [[ "$NO_COPY" == false ]]; then
@@ -249,6 +250,6 @@ echo "  1. pnpm --dir registry test"
 if [[ "$COPIED_TO_RELEASES" == true ]]; then
   echo "  2. Review and push changes in $RELEASES_DIR"
 else
-  echo "  2. Copy updated artifacts/*.tgz to klozon-releases/artifacts/ (or upload to the URL declared in registry/starters.json)"
-  echo "  3. Copy registry/starters.json to klozon-releases/starters.json and push"
+  echo "  2. Copy updated dist/artifacts/*.tgz to klozon-releases/artifacts/ (or upload to the URL declared in dist/starters.json)"
+  echo "  3. Copy dist/starters.json to klozon-releases/starters.json and push"
 fi

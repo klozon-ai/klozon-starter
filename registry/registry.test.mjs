@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { integrityFor, parseStarterRegistry, starterChoices, validIdentifier } from "./contract.mjs";
+import { loadStarterRegistry } from "./fixtures.mjs";
 
-const source = readFileSync(new URL("./starters.json", import.meta.url), "utf8");
+const source = loadStarterRegistry().raw;
 
 test("curated registry exposes the curated starters and synthetic Other", () => {
   const registry = parseStarterRegistry(source);
