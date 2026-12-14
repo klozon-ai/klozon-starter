@@ -18,7 +18,8 @@ pnpm pack
 For a generated frontend, work inside `astro/` and configure `KLOZON_BASE_URL`,
 `KLOZON_SITE`, and optionally `KLOZON_MEDIA_BASE_URL` and `PUBLIC_SITE_URL`.
 Normal dependency installation and `pnpm dev`, `pnpm typecheck`, or `pnpm build`
-do not require the starter registry.
+do not require the starter registry. See [`astro/README.md`](astro/README.md) for
+routes, section/template conventions, and frontend directory layout.
 
 `template.yaml` declares `leadForm` and `aiSupport` as required capabilities.
 These declarations only drive compatibility checks and UI rendering; they never
