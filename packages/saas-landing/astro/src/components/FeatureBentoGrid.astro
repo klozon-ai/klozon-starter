@@ -46,8 +46,7 @@ function getSlot(index: number, total: number): BentoSlot {
         class:list={[
           "bento-card group flex flex-col justify-between",
           slot.spanClass,
-          slot.variant === "spotlight" && "bento-glow",
-          slot.variant === "accent" && "bg-surface border-t-2 border-t-accent",
+          (slot.variant === "spotlight" || slot.variant === "accent") && "bento-glow",
           slot.variant === "textured" && "bento-dot-grid",
         ]}
       >
