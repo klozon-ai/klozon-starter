@@ -167,6 +167,25 @@
     @apply py-10 text-sm text-muted;
   }
 
+  .bento-card {
+    @apply relative overflow-hidden rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong/75 hover:shadow-sm sm:p-7;
+  }
+
+  /* Pure CSS dot matrix texture using theme line token */
+  .bento-dot-grid {
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  /* Subtle radial accent glow for featured imageless cards */
+  .bento-glow {
+    background-image: radial-gradient(
+      ellipse 80% 60% at 85% 0%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 70%
+    );
+  }
+
   .visually-hidden {
     @apply sr-only;
   }
