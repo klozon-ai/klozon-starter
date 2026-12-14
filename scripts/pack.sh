@@ -6,8 +6,8 @@
 # to npm.
 #
 # Usage:
-#   ./scripts/pack.sh [starter-id] [--source <https-url>]
-#   ./scripts/pack.sh --all
+#   ./scripts/pack.sh [starter-id] [--source <https-url>] [--releases-dir <path>] [--no-copy]
+#   ./scripts/pack.sh --all [--releases-dir <path>] [--no-copy]
 #   ./scripts/pack.sh corporate-standard --source https://cdn.example.com/corporate-standard-1.1.0.tgz
 set -euo pipefail
 
@@ -15,10 +15,22 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARTIFACTS_DIR="$ROOT/artifacts"
 REGISTRY_FILE="$ROOT/registry/starters.json"
 DEFAULT_SOURCE_BASE="https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts"
+DEFAULT_RELEASES_DIR="$ROOT/../klozon-releases"
 
 STARTER_ID="corporate-standard"
 SOURCE_OVERRIDE=""
 PACK_ALL=false
+RELEASES_DIR="${KLZ_RELEASES_REPO:-}"
+RELEASES_EXPLICIT=false
+NO_COPY=false
+PACKED_TARBALLS=()
+
+if [[ -n "$RELEASES_DIR" ]]; then
+  RELEASES_EXPLICIT=true
+else
+  RELEASES_DIR="$DEFAULT_RELEASES_DIR"
+fi
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --all)
@@ -29,9 +41,19 @@ while [[ $# -gt 0 ]]; do
       SOURCE_OVERRIDE="${2:-}"
       shift 2
       ;;
+    --releases-dir)
+      RELEASES_DIR="${2:-}"
+      RELEASES_EXPLICIT=true
+      shift 2
+      ;;
+    --no-copy)
+      NO_COPY=true
+      shift
+      ;;
     -h|--help)
-      echo "Usage: ./scripts/pack.sh [starter-id] [--source <https-url>]"
-      echo "       ./scripts/pack.sh --all"
+      echo "Usage: ./scripts/pack.sh [starter-id] [--source <https-url>] [--releases-dir <path>] [--no-copy]"
+      echo "       ./scripts/pack.sh --all [--releases-dir <path>] [--no-copy]"
+      echo "Env:   KLZ_RELEASES_REPO=<path> (default: ../klozon-releases)"
       exit 0
       ;;
     --*)
@@ -86,6 +108,7 @@ pack_one() {
   local target="$ARTIFACTS_DIR/$starter_id-$version.tgz"
   mv -f "$tarball" "$target"
   rm -rf "$tmpdir"
+  PACKED_TARBALLS+=("$target")
 
   local integrity
   integrity="$(python3 - "$target" <<'PY'
@@ -201,7 +224,31 @@ else
 fi
 
 echo "OK: updated registry/starters.json"
+
+COPIED_TO_RELEASES=false
+if [[ "$NO_COPY" == false ]]; then
+  if [[ -d "$RELEASES_DIR" ]]; then
+    mkdir -p "$RELEASES_DIR/artifacts"
+    for tgz in "${PACKED_TARBALLS[@]}"; do
+      cp -f "$tgz" "$RELEASES_DIR/artifacts/"
+      echo "copied:    $RELEASES_DIR/artifacts/$(basename "$tgz")"
+    done
+    cp -f "$REGISTRY_FILE" "$RELEASES_DIR/starters.json"
+    echo "copied:    $RELEASES_DIR/starters.json"
+    COPIED_TO_RELEASES=true
+  elif [[ "$RELEASES_EXPLICIT" == true ]]; then
+    echo "ERROR: releases repo not found: $RELEASES_DIR" >&2
+    exit 1
+  else
+    echo "SKIP: releases repo not found at $RELEASES_DIR (set KLZ_RELEASES_REPO or --releases-dir to auto-copy)"
+  fi
+fi
+
 echo "Next:"
 echo "  1. pnpm --dir registry test"
-echo "  2. Copy updated artifacts/*.tgz to klozon-releases/artifacts/ (or upload to the URL declared in registry/starters.json)"
-echo "  3. Copy registry/starters.json to klozon-releases/starters.json and push"
+if [[ "$COPIED_TO_RELEASES" == true ]]; then
+  echo "  2. Review and push changes in $RELEASES_DIR"
+else
+  echo "  2. Copy updated artifacts/*.tgz to klozon-releases/artifacts/ (or upload to the URL declared in registry/starters.json)"
+  echo "  3. Copy registry/starters.json to klozon-releases/starters.json and push"
+fi
