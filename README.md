@@ -16,7 +16,6 @@ catalog. It is independent of the Klozon engine repository.
 - `artifacts/` — versioned `.tgz` archives served over HTTPS.
 - `registry/` — curated catalog (`starters.json`), shared security fixtures, and
   the contract parser used by both the Go CLI and `@klozon/create-site`.
-- `catalog.yaml` — default selection metadata.
 - `scripts/pack.sh` — pack `.tgz` into `artifacts/`, run safety checks, compute
   the `sha256-...` digest, and update `registry/starters.json` (no npm publish).
 
