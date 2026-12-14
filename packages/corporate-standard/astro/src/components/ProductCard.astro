@@ -1,5 +1,6 @@
 ---
 import type { Product, SiteConfig } from "../klozon-types";
+import { ArrowRight } from "@lucide/astro";
 import { getBrandName, getMediaUrl } from "../lib/klozon";
 
 interface Props { product: Product; siteConfig: SiteConfig; index?: number; }
@@ -16,7 +17,7 @@ const { product, siteConfig, index = 0 } = Astro.props;
   <p>{product.summary}</p>
   <footer>
     <span>了解产品</span>
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+    <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
   </footer>
 </article>
 

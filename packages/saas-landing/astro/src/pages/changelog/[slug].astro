@@ -1,4 +1,5 @@
 ---
+import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { ChangelogEntry } from "../../klozon-types";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
@@ -16,7 +17,7 @@ const brand = getBrandName(siteConfig);
 
 <BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}/changelog/${entry.slug}`} siteConfig={siteConfig}>
   <article class="container section">
-    <a href="/changelog">← 返回更新日志</a>
+    <a class="back-link" href="/changelog"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回更新日志</a>
     <p class="meta">{entry.versionTag} {entry.releaseType}</p>
     <h1>{entry.title}</h1>
     {entry.summary && <p class="summary">{entry.summary}</p>}
@@ -26,6 +27,7 @@ const brand = getBrandName(siteConfig);
 
 <style>
   .section { padding-block: var(--space-3xl); max-width: 48rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.35rem; }
   .meta { color: var(--color-accent); font-size: 0.85rem; }
   .summary { color: var(--muted); font-size: 1.1rem; }
 </style>

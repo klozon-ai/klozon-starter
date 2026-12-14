@@ -1,5 +1,6 @@
 ---
 import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
 import { getBrandName, getCapabilities } from "../lib/klozon";
 import Brand from "./Brand.astro";
 
@@ -17,7 +18,7 @@ const leadFormEnabled = getCapabilities(siteConfig).leadForm;
     </div>
     <div class="cta-action">
       <p>从产品信息到合作需求，<br />我们期待听见你的目标。</p>
-      <a class="button button-primary" href="/contact">联系 {brandName} <span aria-hidden="true">↗</span></a>
+      <a class="button button-primary" href="/contact">联系 {brandName} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
     </div>
   </div>
   <div class="container cta-brand"><Brand siteConfig={siteConfig} inverse /><span>BUILT WITH KLOZON</span></div>

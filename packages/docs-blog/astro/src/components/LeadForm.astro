@@ -1,5 +1,6 @@
 ---
 import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
 import { getBrandName } from "../lib/klozon";
 
 interface Props { siteConfig: SiteConfig; product?: string; submitted?: boolean; failed?: boolean; }
@@ -21,7 +22,7 @@ const successMessage = `已收到你的需求，感谢你联系 ${getBrandName(s
   <div class="field"><label for="lead-product">感兴趣的产品或方案</label><input id="lead-product" name="product" value={product} maxlength="200" /></div>
   <div class="field"><label for="lead-message">需求描述 <span aria-hidden="true">*</span></label><textarea id="lead-message" name="message" rows="5" minlength="5" maxlength="4000" required placeholder="请简要描述你的目标或目前遇到的挑战。"></textarea></div>
   <div class="honeypot" aria-hidden="true"><label for="lead-website">请勿填写此字段</label><input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
-  <button class="button button-primary" type="submit">提交需求 <span aria-hidden="true">↗</span></button>
+  <button class="button button-primary" type="submit"><span data-label>提交需求</span> <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></button>
   <p id="form-status" class:list={["form-status", { success: submitted, error: failed }]} role="status" aria-live="polite">{submitted ? successMessage : failed ? "提交信息不完整，请核对必填项后重试。" : ""}</p>
   <p class="privacy-note">提交即表示你同意我们依据<a href="/privacy">隐私政策</a>处理本次咨询信息。</p>
 </form>
@@ -33,10 +34,12 @@ const successMessage = `已收到你的需求，感谢你联系 ${getBrandName(s
     event.preventDefault();
     if (!form.reportValidity() || !status) return;
     const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    const label = button?.querySelector<HTMLSpanElement>("[data-label]");
     const values = new FormData(form);
     if (values.get("website")) return;
     const payload = Object.fromEntries([...values.entries()].filter(([key, value]) => key !== "website" && value !== ""));
-    if (button) { button.disabled = true; button.textContent = "正在提交…"; }
+    if (button) button.disabled = true;
+    if (label) label.textContent = "正在提交…";
     status.textContent = "";
     try {
       const response = await fetch(form.action, {
@@ -53,7 +56,8 @@ const successMessage = `已收到你的需求，感谢你联系 ${getBrandName(s
       status.textContent = "暂时无法提交，请检查网络后重试。你填写的内容仍保留在表单中。";
       status.className = "form-status error";
     } finally {
-      if (button) { button.disabled = false; button.innerHTML = "提交需求 <span aria-hidden=\"true\">↗</span>"; }
+      if (button) button.disabled = false;
+      if (label) label.textContent = "提交需求";
     }
   });
 </script>

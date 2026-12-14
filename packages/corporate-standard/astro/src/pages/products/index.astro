@@ -1,4 +1,5 @@
 ---
+import { ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/ProductCard.astro";
 import ContactCta from "../../components/ContactCta.astro";
@@ -17,7 +18,7 @@ const pageSuffix = pagination.page > 1 ? ` - 第 ${pagination.page} 页` : "";
 ---
 <BaseLayout title={`产品中心${pageSuffix} | ${brandName}`} description={siteConfig.seoDefaultDescription} canonical={`${getSiteUrl(Astro.url)}/products${pagination.page > 1 ? `?page=${pagination.page}` : ""}`} siteConfig={siteConfig}>
   <section class="page-hero"><div class="container"><p class="eyebrow">PRODUCTS & SOLUTIONS</p><h1>产品与服务</h1><p>浏览我们的产品与解决方案，找到适合你的选择。</p></div></section>
-  <section class="catalog"><div class="container"><div class="catalog-meta"><span>产品系列</span><span>{pagination.total} PRODUCTS</span></div>{isOutOfRange ? <div class="empty-page"><h2>没有找到这一页</h2><p>该页码不存在或已超出产品目录范围。</p><a class="button button-primary" href="/products">返回产品中心 <span aria-hidden="true">↗</span></a></div> : <>{products && products.data.length > 0 ? <div class="catalog-grid">{products.data.map((product, index) => <ProductCard product={product} siteConfig={siteConfig} index={(pagination.page - 1) * pageSize + index} />)}</div> : <p class="empty-state">暂无产品内容。</p>}<Pagination basePath="/products" pagination={pagination} label="产品列表分页" /></>}</div></section>
+  <section class="catalog"><div class="container"><div class="catalog-meta"><span>产品系列</span><span>{pagination.total} PRODUCTS</span></div>{isOutOfRange ? <div class="empty-page"><h2>没有找到这一页</h2><p>该页码不存在或已超出产品目录范围。</p><a class="button button-primary" href="/products">返回产品中心 <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" /></a></div> : <>{products && products.data.length > 0 ? <div class="catalog-grid">{products.data.map((product, index) => <ProductCard product={product} siteConfig={siteConfig} index={(pagination.page - 1) * pageSize + index} />)}</div> : <p class="empty-state">暂无产品内容。</p>}<Pagination basePath="/products" pagination={pagination} label="产品列表分页" /></>}</div></section>
   <ContactCta siteConfig={siteConfig} />
 </BaseLayout>
 <style>.catalog{padding:var(--space-2xl) 0 var(--space-4xl)}.catalog-meta{display:flex;justify-content:space-between;margin-bottom:var(--space-2xl);color:var(--muted);font:.7rem var(--mono);letter-spacing:.06em}.catalog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2xl) var(--space-xl)}.empty-page{padding:var(--space-2xl) 0;max-width:600px}.empty-page h2{font-size:2rem;font-weight:500}.empty-page p{color:var(--muted);margin-bottom:var(--space-xl)}@media(max-width:800px){.catalog-grid{grid-template-columns:1fr}.catalog{padding-bottom:var(--space-3xl)}}</style>

@@ -1,4 +1,5 @@
 ---
+import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { CaseStudy } from "../../klozon-types";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
@@ -16,7 +17,7 @@ const brand = getBrandName(siteConfig);
 
 <BaseLayout title={`${item.title} · ${brand}`} description={item.summary} canonical={`${getSiteUrl(Astro.url)}/cases/${item.slug}`} siteConfig={siteConfig}>
   <article class="container section">
-    <a href="/cases">← 返回案例列表</a>
+    <a class="back-link" href="/cases"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 返回案例列表</a>
     <p class="badge">{item.client}{item.industry ? ` · ${item.industry}` : ""}</p>
     <h1>{item.title}</h1>
     {item.summary && <p class="summary">{item.summary}</p>}
@@ -29,6 +30,7 @@ const brand = getBrandName(siteConfig);
 
 <style>
   .section { padding-block: var(--space-3xl); max-width: 48rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.35rem; }
   .badge { color: var(--color-accent); font-size: 0.85rem; }
   .summary { color: var(--muted); font-size: 1.1rem; }
 </style>

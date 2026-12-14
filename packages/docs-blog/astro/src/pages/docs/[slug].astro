@@ -1,4 +1,5 @@
 ---
+import { ArrowLeft } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { DocPage } from "../../klozon-types";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
@@ -19,7 +20,7 @@ const brand = getBrandName(siteConfig);
 <BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}/docs/${doc.slug}`} siteConfig={siteConfig}>
   <div class="container docs-layout">
     <aside class="sidebar">
-      <a class="back" href="/docs">← 文档首页</a>
+      <a class="back" href="/docs"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> 文档首页</a>
       <ul>
         {allRes.data.map((item: DocPage) => (
           <li><a href={`/docs/${item.slug}`} aria-current={item.slug === doc.slug ? "page" : undefined}>{item.title}</a></li>
@@ -36,11 +37,14 @@ const brand = getBrandName(siteConfig);
 </BaseLayout>
 
 <style>
-  .docs-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-2xl); padding-block: var(--space-3xl); }
+  .docs-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-2xl); padding-block: var(--space-3xl); align-items: start; }
+  .sidebar { position: sticky; top: 5.5rem; }
+  .back { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); transition: color 160ms ease; }
+  .back:hover { color: var(--ink); }
   .sidebar ul { list-style: none; padding: 0; margin: var(--space-md) 0 0; }
   .sidebar li { margin-block: 0.4rem; }
   .sidebar a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
   .section-label { color: var(--color-accent); font-size: 0.85rem; }
   .summary { color: var(--muted); font-size: 1.05rem; }
-  @media (max-width: 768px) { .docs-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) { .docs-layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
 </style>

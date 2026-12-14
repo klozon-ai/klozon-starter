@@ -1,5 +1,6 @@
 ---
 import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight, Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
 import { getBrandName, getCapabilities, getNav } from "../lib/klozon";
 import "../styles/global.css";
@@ -27,6 +28,7 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="var(--color-paper)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     {resolvedDescription && <meta name="description" content={resolvedDescription} />}
@@ -35,15 +37,16 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
   </head>
   <body>
     <a class="skip-link" href="#content">跳至主要内容</a>
-    <header class="site-header">
+    <header class="site-header is-wide">
       <div class="container header-inner">
         <Brand siteConfig={siteConfig} />
         <nav aria-label="主导航">
-          <ul class="site-menu">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><span>菜单</span><Menu size={20} strokeWidth={1.5} aria-hidden="true" /></button>
+          <ul id="site-menu" class="site-menu">
             {nav.map((item) => <li><a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a></li>)}
           </ul>
         </nav>
-        {capabilities.leadForm && <a class="header-cta" href="/contact">预约演示</a>}
+        {capabilities.leadForm && <a class="header-cta" href="/contact">预约演示 <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>}
       </div>
     </header>
     <main id="content" tabindex="-1"><slot /></main>
@@ -59,19 +62,73 @@ function isCurrent(href: string) { return href === "/" ? currentPath === "/" : c
         <span>Powered by Klozon.</span>
       </div>
     </footer>
+    <script>
+      const header = document.querySelector(".site-header");
+      const inner = document.querySelector(".header-inner");
+      const menu = document.querySelector("#site-menu");
+      if (header instanceof HTMLElement && inner instanceof HTMLElement && menu instanceof HTMLElement) {
+        const isPopoverOpen = () => {
+          try { return menu.hasAttribute("popover") && menu.matches(":popover-open"); }
+          catch { return false; }
+        };
+        const updateNavigation = () => {
+          const wasOpen = isPopoverOpen();
+          if (wasOpen) menu.hidePopover();
+          // Remove popover before measuring so UA popover styles do not skew scrollWidth.
+          menu.removeAttribute("popover");
+          header.classList.add("is-wide", "is-measuring");
+          const wide = inner.scrollWidth <= inner.clientWidth;
+          header.classList.toggle("is-wide", wide);
+          if (!wide) {
+            menu.setAttribute("popover", "auto");
+            if (wasOpen) menu.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove("is-measuring"));
+        };
+        const updateScrollState = () => {
+          header.classList.toggle("is-scrolled", window.scrollY > 8);
+        };
+        new ResizeObserver(updateNavigation).observe(header);
+        document.fonts.ready.then(updateNavigation);
+        window.addEventListener("scroll", updateScrollState, { passive: true });
+        updateNavigation();
+        updateScrollState();
+      }
+    </script>
   </body>
 </html>
 
 <style>
-  .site-header { border-bottom: 1px solid var(--line); background: var(--paper); }
-  .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: var(--space-lg); }
-  .site-menu { display: flex; gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
+  .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: box-shadow 200ms ease, background-color 200ms ease; }
+  .site-header.is-scrolled { background: color-mix(in srgb, var(--paper) 95%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: var(--space-lg); transition: min-height 200ms ease; }
+  .site-header.is-scrolled .header-inner { min-height: 64px; }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  nav { display: flex; }
+  .site-menu { display: flex; align-items: center; gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
+  .site-menu a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); transition: color 160ms ease; }
+  .site-menu a:hover, .site-menu a[aria-current="page"] { color: var(--ink); }
   .site-menu a[aria-current="page"] { border-bottom: 2px solid var(--color-accent); }
-  .header-cta { padding: 0.5rem 1rem; border-radius: var(--radius-small); background: var(--color-accent); color: var(--color-accent-text); font-size: 0.9rem; }
-  .site-footer { padding: var(--space-3xl) 0 var(--space-lg); border-top: 1px solid var(--line); }
+  .header-cta { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; border-radius: var(--radius-small); background: var(--color-accent); color: var(--color-accent-text); font-size: 0.9rem; font-weight: 500; transition: background-color 160ms ease; }
+  .header-cta:hover { background: var(--color-accent-hover); }
+  .menu-button { display: none; align-items: center; gap: var(--space-sm); min-height: 44px; padding-inline: var(--space-sm); border-radius: var(--radius-small); background: transparent; border: 0; color: var(--ink); anchor-name: --menu-button; transition: background-color 160ms ease; }
+  .menu-button:hover { background: var(--surface-subtle); }
+  .site-header:not(.is-wide) .header-cta { display: none; }
+  .site-header:not(.is-wide) .menu-button { display: inline-flex; }
+  .site-header:not(.is-wide) .site-menu { display: none; }
+  .site-header:not(.is-wide) .site-menu:popover-open { position: fixed; inset: auto var(--space-md) auto auto; inset-block-start: anchor(--menu-button bottom); display: block; inline-size: min(22rem, calc(100dvw - var(--space-xl))); max-block-size: calc(100dvh - var(--space-4xl)); margin-block-start: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--line); border-radius: var(--radius-medium); background: var(--paper); box-shadow: 0 16px 40px var(--shadow-overlay); overflow: auto; }
+  .site-header:not(.is-wide) .site-menu a { display: flex; padding-inline: var(--space-md); border-radius: var(--radius-small); }
+  .site-header:not(.is-wide) .site-menu a:hover { background: var(--surface-subtle); }
+  .site-header.is-wide .site-menu { position: static; }
+  .is-measuring * { transition: none !important; }
+  .site-footer { padding: var(--space-3xl) 0 var(--space-lg); background: var(--surface-subtle); border-top: 1px solid var(--line); }
   .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-2xl); }
   .footer-grid h2 { font-size: 0.8rem; margin: 0 0 var(--space-sm); }
-  .footer-grid a { display: block; color: var(--muted); margin-block: 0.35rem; font-size: 0.9rem; }
-  .footer-bottom { display: flex; justify-content: space-between; margin-block-start: var(--space-xl); padding-block-start: var(--space-md); border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
-  @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } .header-cta { display: none; } }
+  .footer-grid > div > a:not(.brand) { display: block; width: fit-content; color: var(--muted); margin-block: 0.35rem; font-size: 0.9rem; }
+  .footer-grid > div > a:hover { color: var(--ink); text-decoration: underline; }
+  .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-block-start: var(--space-xl); padding-block-start: var(--space-md); border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
+  .footer-bottom nav { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+  .footer-bottom nav a:hover { color: var(--ink); text-decoration: underline; }
+  @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } .footer-bottom { align-items: start; flex-direction: column; } }
+  @supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
 </style>

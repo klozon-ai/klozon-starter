@@ -44,7 +44,7 @@ img { display: block; max-width: 100%; }
 .eyebrow::before { content: ""; width: var(--space-lg); height: 1px; background: currentColor; }
 .eyebrow.light { color: var(--color-accent-hover); }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-xl); min-height: 50px; padding: var(--space-sm) var(--space-lg); border: 1px solid transparent; border-radius: var(--radius-small); font-size: 0.9rem; font-weight: 500; transition: background 180ms, color 180ms, border-color 180ms; }
-.button span { font-size: 1.15rem; }
+.button svg { flex-shrink: 0; }
 .button-primary { background: var(--orange); color: var(--color-accent-text); }
 .button-primary:hover { background: var(--color-accent-hover); }
 .button-outline { border-color: var(--border-strong); }

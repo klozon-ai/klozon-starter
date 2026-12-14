@@ -1,5 +1,6 @@
 ---
 import type { PaginationMeta } from "@klozon/core";
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
 
 interface Props {
   basePath: string;
@@ -17,12 +18,12 @@ const lastItem = Math.min(page * pageSize, total);
 {pageCount > 1 && <nav class="pagination" aria-label={label}>
   <p>显示 {firstItem}–{lastItem}，共 {total} 条</p>
   <ol>
-    <li class="page-direction">{page > 1 ? <a href={pageUrl(page - 1)} rel="prev" aria-label="上一页"><span aria-hidden="true">←</span><span class="direction-label">上一页</span></a> : <span class="disabled" aria-disabled="true"><span aria-hidden="true">←</span><span class="direction-label">上一页</span></span>}</li>
+    <li class="page-direction">{page > 1 ? <a href={pageUrl(page - 1)} rel="prev" aria-label="上一页"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /><span class="direction-label">上一页</span></a> : <span class="disabled" aria-disabled="true"><ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /><span class="direction-label">上一页</span></span>}</li>
     {pages.map((value, index) => <li>
       {index > 0 && value - pages[index - 1] > 1 && <span class="ellipsis" aria-hidden="true">…</span>}
       <a href={pageUrl(value)} aria-label={`第 ${value} 页`} aria-current={value === page ? "page" : undefined}>{value}</a>
     </li>)}
-    <li class="page-direction">{page < pageCount ? <a href={pageUrl(page + 1)} rel="next" aria-label="下一页"><span class="direction-label">下一页</span><span aria-hidden="true">→</span></a> : <span class="disabled" aria-disabled="true"><span class="direction-label">下一页</span><span aria-hidden="true">→</span></span>}</li>
+    <li class="page-direction">{page < pageCount ? <a href={pageUrl(page + 1)} rel="next" aria-label="下一页"><span class="direction-label">下一页</span><ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a> : <span class="disabled" aria-disabled="true"><span class="direction-label">下一页</span><ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></span>}</li>
   </ol>
 </nav>}
 

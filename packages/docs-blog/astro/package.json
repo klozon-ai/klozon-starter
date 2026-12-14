@@ -13,6 +13,7 @@
     "@astrojs/node": "^9.0.0",
     "@klozon/astro": "0.1.0",
     "@klozon/core": "0.1.0",
+    "@lucide/astro": "^1.91.0",
     "astro": "^5.7.0"
   },
   "devDependencies": {

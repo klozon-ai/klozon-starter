@@ -1,4 +1,5 @@
 ---
+import { ArrowRight } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import type { FaqItem, Feature, PricingPlan } from "../klozon-types";
@@ -31,7 +32,7 @@ const siteUrl = getSiteUrl(Astro.url);
 
   {featuresRes.data.length > 0 && (
     <section class="container section">
-      <div class="section-head"><h2>核心功能</h2><a href="/features">查看全部 →</a></div>
+      <div class="section-head"><h2>核心功能</h2><a class="section-link" href="/features">查看全部 <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
       <div class="grid">
         {featuresRes.data.map((item: Feature) => (
           <article class="card">
@@ -46,7 +47,7 @@ const siteUrl = getSiteUrl(Astro.url);
 
   {plansRes.data.length > 0 && (
     <section class="container section">
-      <div class="section-head"><h2>透明定价</h2><a href="/pricing">完整对比 →</a></div>
+      <div class="section-head"><h2>透明定价</h2><a class="section-link" href="/pricing">完整对比 <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></div>
       <div class="grid">
         {plansRes.data.map((plan: PricingPlan) => (
           <article class={`card ${plan.highlighted ? "featured" : ""}`}>
@@ -80,14 +81,19 @@ const siteUrl = getSiteUrl(Astro.url);
   .hero { padding-block: var(--space-4xl); max-width: 52rem; }
   .hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); margin: 0 0 var(--space-md); }
   .hero p { font-size: 1.15rem; color: var(--muted); }
-  .actions { display: flex; gap: var(--space-md); margin-top: var(--space-xl); }
-  .btn-primary, .btn-secondary { padding: 0.75rem 1.25rem; border-radius: var(--radius-small); font-weight: 500; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xl); }
+  .btn-primary, .btn-secondary { display: inline-flex; align-items: center; padding: 0.75rem 1.25rem; border-radius: var(--radius-small); font-weight: 500; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
   .btn-primary { background: var(--color-accent); color: var(--color-accent-text); }
-  .btn-secondary { border: 1px solid var(--line); }
+  .btn-primary:hover { background: var(--color-accent-hover); }
+  .btn-secondary { border: 1px solid var(--border-strong); }
+  .btn-secondary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .section { padding-block: var(--space-2xl); }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-lg); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-lg); }
+  .section-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); transition: color 160ms ease; }
+  .section-link:hover { color: var(--ink); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
-  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-medium); padding: var(--space-lg); background: var(--paper); transition: border-color 180ms ease, box-shadow 180ms ease; }
+  .card:hover { border-color: var(--border-strong); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 6%, transparent); }
   .card.featured { border-color: var(--color-accent); }
   .badge { font-size: 0.75rem; color: var(--color-accent); }
   .price { font-size: 1.4rem; font-weight: 600; margin: 0.5rem 0; }
