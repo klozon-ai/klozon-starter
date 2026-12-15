@@ -68,7 +68,8 @@ export function generateRegistryFixtures(outputDirectory, starterTarball) {
   mkdirSync(outputDirectory, { recursive: true });
   const valid = readFileSync(starterTarball);
   const integrity = integrityFor(valid);
-  const template = parseStarterRegistry(loadStarterRegistry().raw).starters[0];
+  const parsedRegistry = parseStarterRegistry(loadStarterRegistry().raw);
+  const template = parsedRegistry.starters.find((s) => s.id === "corporate-standard") ?? parsedRegistry.starters[0];
   const featured = {
     schemaVersion: 1,
     default: template.id,
