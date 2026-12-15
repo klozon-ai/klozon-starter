@@ -40,7 +40,7 @@ test("curated sources are version-pinned npm identifiers or HTTPS tarball URLs",
   const httpsPattern = /^https:\/\/[^\s]+\.tgz$/;
   for (const entry of registry.starters) {
     const escaped = entry.version.replace(/\./g, "\\.");
-    const npmPattern = new RegExp(`^npm:@klozon/starter-${entry.id}@${escaped}$`);
+    const npmPattern = new RegExp(`^npm:@klozon-ai/starter-${entry.id}@${escaped}$`);
     assert.ok(
       npmPattern.test(entry.source) || httpsPattern.test(entry.source),
       `expected npm: or https://*.tgz source for ${entry.id}, got ${entry.source}`,

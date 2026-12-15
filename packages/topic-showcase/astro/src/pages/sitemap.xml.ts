@@ -1,4 +1,4 @@
-import { buildSitemapXml } from "@klozon/core";
+import { buildSitemapXml } from "@klozon-ai/core";
 import type { APIRoute } from "astro";
 import { localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
 import { getKlozonClient, getSiteUrl } from "../lib/klozon";

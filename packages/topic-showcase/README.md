@@ -1,4 +1,4 @@
-# @klozon/starter-topic-showcase
+# @klozon-ai/starter-topic-showcase
 
 Self-contained Topic & Feature Showcase starter for Klozon (Astro).
 

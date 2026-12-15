@@ -2,7 +2,7 @@
 # Pack starter package(s) under packages/<starter-id> into dist/artifacts/ and refresh dist/starters.json.
 #
 # Starters are distributed as versioned HTTPS .tgz tarballs pinned by sha256
-# integrity (no npm publish required). Only @klozon/* SDK packages are published
+# integrity (no npm publish required). Only @klozon-ai/* SDK packages are published
 # to npm.
 #
 # Usage:

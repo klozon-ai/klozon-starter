@@ -1,4 +1,4 @@
-# @klozon/starter-knowledge-commerce
+# @klozon-ai/starter-knowledge-commerce
 
 Self-contained Astro starter for paid knowledge platforms, online courses, creator academies, and membership communities powered by Klozon.
 

@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
-import { klozon } from "@klozon/astro";
+import { klozon } from "@klozon-ai/astro";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 

@@ -16,7 +16,7 @@ import { loadStarterRegistry } from "./fixtures.mjs";
  * Cross-repository drift guard.
  *
  * The curated registry is consumed by three independent implementations: this
- * module, the Go engine (`internal/starter/remote`) and `@klozon/create-site`.
+ * module, the Go engine (`internal/starter/remote`) and `@klozon-ai/create-site`.
  * Nothing in the type system links them, so a silent divergence means an entry
  * is accepted here but rejected by `klz init` or `npm create` (or the reverse).
  *
@@ -70,7 +70,7 @@ test("declarative-name rule matches the engine's naming package", (context) => {
   }
 });
 
-test("registry limits and name rule match @klozon/create-site", (context) => {
+test("registry limits and name rule match @klozon-ai/create-site", (context) => {
   const registrySource = readIfPresent(resolve(sdkRepo, "packages/create-site/src/registry.ts"));
   const compatSource = readIfPresent(resolve(sdkRepo, "packages/create-site/src/compat.ts"));
   if (registrySource === null || compatSource === null) {

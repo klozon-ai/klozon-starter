@@ -1,4 +1,4 @@
-# @klozon/starter-docs-blog
+# @klozon-ai/starter-docs-blog
 
 Official self-contained Documentation, Knowledge Base & Blog Astro starter for
 Klozon. Includes schemas for `doc_page`, `article`, `author`, `tag`, plus lead

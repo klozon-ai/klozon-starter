@@ -1,5 +1,5 @@
 {
-  "name": "@klozon/starter-registry-contracts",
+  "name": "@klozon-ai/starter-registry-contracts",
   "private": true,
   "type": "module",
   "scripts": {

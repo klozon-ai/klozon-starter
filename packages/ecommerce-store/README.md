@@ -1,4 +1,4 @@
-# @klozon/starter-ecommerce-store
+# @klozon-ai/starter-ecommerce-store
 
 Official self-contained E-Commerce Storefront starter package for Klozon.
 

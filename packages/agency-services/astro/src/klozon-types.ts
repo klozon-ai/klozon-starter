@@ -83,7 +83,7 @@ export interface ContentMap {
 
 export type ContentType = keyof ContentMap;
 
-declare module "@klozon/core" {
+declare module "@klozon-ai/core" {
   export interface ContentMap {
     "site_config": SiteConfig;
     "page": Page;

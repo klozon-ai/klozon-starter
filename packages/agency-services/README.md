@@ -1,4 +1,4 @@
-# @klozon/starter-agency-services
+# @klozon-ai/starter-agency-services
 
 Official self-contained B2B Consulting, Agency & Legal Services Astro starter
 for Klozon. Includes schemas for `service`, `case_study`, `team_member`,

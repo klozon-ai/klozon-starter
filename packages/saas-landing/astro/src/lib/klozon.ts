@@ -1,4 +1,4 @@
-import { createAstroKlozonClient } from "@klozon/astro";
+import { createAstroKlozonClient } from "@klozon-ai/astro";
 import type { SiteConfig } from "../klozon-types";
 import { getDefaultLocale, localizeRecord, type Locale } from "./i18n";
 

@@ -1,4 +1,4 @@
-# @klozon/starter-corporate-standard
+# @klozon-ai/starter-corporate-standard
 
 The official self-contained Corporate Standard starter. The npm tarball contains
 the complete Astro frontend, content schemas, site presets, named SQL views,

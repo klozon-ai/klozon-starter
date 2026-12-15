@@ -1,5 +1,5 @@
 {
-  "name": "@klozon/starter-workspace",
+  "name": "@klozon-ai/starter-workspace",
   "private": true,
   "type": "module",
   "scripts": {

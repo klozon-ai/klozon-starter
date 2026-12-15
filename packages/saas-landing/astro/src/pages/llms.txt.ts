@@ -1,4 +1,4 @@
-import { buildLlmsTxt } from "@klozon/core";
+import { buildLlmsTxt } from "@klozon-ai/core";
 import type { APIRoute } from "astro";
 import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getKlozonClient, getSiteUrl } from "../lib/klozon";

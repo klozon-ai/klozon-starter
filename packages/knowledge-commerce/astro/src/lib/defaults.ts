@@ -301,7 +301,7 @@ const DEFAULT_FAQS: Record<Locale, FaqItem[]> = {
   ],
 };
 
-import type { PaginationMeta } from "@klozon/core";
+import type { PaginationMeta } from "@klozon-ai/core";
 
 /** Pick non-empty CMS records or fall back to localized defaults. */
 export function resolveCollection<T>(cmsItems: unknown[], defaults: Record<Locale, T[]>, locale: Locale): T[] {

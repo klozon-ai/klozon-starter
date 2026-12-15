@@ -2,7 +2,7 @@
 
 The default clients read the curated catalog from
 `https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/starters.json`.
-Only `@klozon/*` SDK packages are published to npm. Starters are distributed as
+Only `@klozon-ai/*` SDK packages are published to npm. Starters are distributed as
 versioned HTTPS `.tgz` archives pinned by `sha256-...` integrity — no npm
 publish is required. Local fixture tests publish neither resource, so use
 `--starter-dir` or an explicit `--template` Other source for development.
@@ -27,17 +27,17 @@ only after no registry entry references it.
 ## Runtime npm prerequisites
 
 A starter package is not the only npm artifact a working site needs. The Astro
-framework under `astro/` pins exact versions of `@klozon/core` and
-`@klozon/astro`, and `klz init` does not rewrite those dependencies to local
+framework under `astro/` pins exact versions of `@klozon-ai/core` and
+`@klozon-ai/astro`, and `klz init` does not rewrite those dependencies to local
 paths. Publish in dependency order:
 
-1. `@klozon/core` plus the framework adapters (`@klozon/astro`, `@klozon/next`,
-   `@klozon/nuxt`, `@klozon/svelte`);
-2. `@klozon/create-site`, whose curated registry mirrors this one;
-3. `@klozon/starter-corporate-standard`.
+1. `@klozon-ai/core` plus the framework adapters (`@klozon-ai/astro`, `@klozon-ai/next`,
+   `@klozon-ai/nuxt`, `@klozon-ai/svelte`);
+2. `@klozon-ai/create-site`, whose curated registry mirrors this one;
+3. `@klozon-ai/starter-corporate-standard`.
 
 `klz init` still succeeds when a pinned SDK version is missing, but `pnpm install`
-in the generated site cannot resolve `@klozon/*`, so publish the SDK first.
+in the generated site cannot resolve `@klozon-ai/*`, so publish the SDK first.
 
 Klozon starters are independently versioned npm packages. Publishing a frontend,
 schema, preset, view, or style update does not require a CLI release. The official Corporate Standard source is `packages/corporate-standard/`. This
@@ -74,7 +74,7 @@ it in exactly one place to avoid ambiguity.
 Capability and framework names are **data, not a whitelist**: the engine
 validates them with `internal/naming.ValidIdentifier`
 (`^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$`, 1-64 characters), and
-`@klozon/create-site` mirrors the same rule. Adding a new capability or
+`@klozon-ai/create-site` mirrors the same rule. Adding a new capability or
 framework must not require an engine or CLI release. `capabilities` must be a
 `name: boolean` mapping in both files — an array is rejected, because the engine
 unmarshals it into `map[string]bool`.
@@ -128,7 +128,7 @@ themselves; it is not stored in JSON. Other resolution bypasses the curated
 registry entirely and uses the same artifact safety checks afterward.
 
 Three independent implementations consume this contract — `registry/contract.mjs`,
-the Go engine (`internal/starter/remote`) and `@klozon/create-site` — and nothing
+the Go engine (`internal/starter/remote`) and `@klozon-ai/create-site` — and nothing
 in the type system links them. `registry/parity.test.mjs` guards the shared
 constants (64 KiB, 32 entries, schema version 1) and the declarative-name rule
 against the sibling checkouts, skipping when they are absent. Run it with
