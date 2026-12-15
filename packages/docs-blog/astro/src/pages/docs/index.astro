@@ -41,7 +41,7 @@ const brand = getBrandName(siteConfig);
             {items.map((doc) => (
               <a
                 class="group flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:bg-surface/60 hover:shadow-sm"
-                href={localizePath(`/docs/${doc.slug}`, locale)}
+                href={localizePath(`/docs/${doc.slug}.html`, locale)}
               >
                 <h3 class="mt-0 mb-2 text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
                   {doc.title}

@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ url }) => {
     { loc: "/products", changefreq: "daily" as const, priority: 0.9 },
     { loc: "/collections", changefreq: "weekly" as const, priority: 0.8 },
     ...products.data.map((item) => ({
-      loc: `/products/${item.slug}`,
+      loc: `/products/${item.slug}.html`,
       lastmod: item.updated_at?.slice(0, 10),
       changefreq: "weekly" as const,
       priority: 0.8,

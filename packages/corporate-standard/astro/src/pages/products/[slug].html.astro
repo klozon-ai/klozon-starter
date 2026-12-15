@@ -20,13 +20,13 @@ if (!product) Astro.response.status = 404;
 const brandName = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 const mediaBaseUrl = process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "";
-const jsonLd = product ? buildProductJsonLd(product, { siteUrl, mediaBaseUrl, url: `${siteUrl}/products/${slug}` }) : undefined;
+const jsonLd = product ? buildProductJsonLd(product, { siteUrl, mediaBaseUrl, url: `${siteUrl}/products/${slug}.html` }) : undefined;
 ---
 
 <BaseLayout
   title={product ? `${product.title} | ${brandName}` : `${t.productNotFound} | ${brandName}`}
   description={product?.summary ?? siteConfig.seoDefaultDescription}
-  canonical={`${siteUrl}${localizePath(`/products/${slug}`, locale)}`}
+  canonical={`${siteUrl}${localizePath(`/products/${slug}.html`, locale)}`}
   jsonLd={jsonLd}
   siteConfig={siteConfig}
 >

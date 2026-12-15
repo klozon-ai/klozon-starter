@@ -16,8 +16,8 @@ export const GET: APIRoute = async ({ url }) => {
     { loc: "/services", changefreq: "weekly" as const, priority: 0.9 },
     { loc: "/cases", changefreq: "weekly" as const, priority: 0.9 },
     { loc: "/team", changefreq: "monthly" as const, priority: 0.7 },
-    ...services.data.map((item) => ({ loc: `/services/${item.slug}`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.8 })),
-    ...cases.data.map((item) => ({ loc: `/cases/${item.slug}`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.8 })),
+    ...services.data.map((item) => ({ loc: `/services/${item.slug}.html`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.8 })),
+    ...cases.data.map((item) => ({ loc: `/cases/${item.slug}.html`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.8 })),
     ...pages.data.filter((item) => item.slug !== "home").map((item) => ({ loc: `/${item.slug}`, lastmod: item.updated_at?.slice(0, 10), changefreq: "monthly" as const, priority: 0.6 })),
   ];
   const paths = SUPPORTED_LOCALES.flatMap((locale) =>

@@ -31,7 +31,7 @@ const capabilities = getCapabilities(siteConfig);
         {cases.map((item: CaseStudy) => (
           <a
             class="group flex flex-col rounded-2xl border border-line/85 bg-card p-7 transition-all duration-200 hover:border-line-strong/70 hover:shadow-md"
-            href={localizePath(`/cases/${item.slug}`, locale)}
+            href={localizePath(`/cases/${item.slug}.html`, locale)}
           >
             <div class="mb-4 flex items-center justify-between gap-2">
               {item.industry ? (

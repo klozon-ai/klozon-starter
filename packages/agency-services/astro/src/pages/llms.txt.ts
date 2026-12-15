@@ -18,8 +18,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const localizedCases = localizeList(cases.data, locale);
   const localizedTeam = localizeList(team.data, locale);
   const text = buildLlmsTxt({ siteUrl, siteConfig, sections: [
-    { heading: t.footerServices, items: localizedServices.map((item) => ({ title: item.title, url: localizePath(`/services/${item.slug}`, locale), summary: item.summary })) },
-    { heading: t.footerCases, items: localizedCases.map((item) => ({ title: item.title, url: localizePath(`/cases/${item.slug}`, locale), summary: item.summary })) },
+    { heading: t.footerServices, items: localizedServices.map((item) => ({ title: item.title, url: localizePath(`/services/${item.slug}.html`, locale), summary: item.summary })) },
+    { heading: t.footerCases, items: localizedCases.map((item) => ({ title: item.title, url: localizePath(`/cases/${item.slug}.html`, locale), summary: item.summary })) },
     { heading: t.footerTeam, items: localizedTeam.map((item) => ({ title: item.title, url: localizePath("/team", locale), summary: item.role })) },
   ] });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

@@ -81,7 +81,7 @@ const heroHighlights = features.slice(0, 3);
           </div>
           {latestRelease?.versionTag ? (
             <a
-              href={localizePath(hasLiveChangelogs ? `/changelog/${latestRelease.slug}` : "/changelog", locale)}
+              href={localizePath(hasLiveChangelogs ? `/changelog/${latestRelease.slug}.html` : "/changelog", locale)}
               class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-accent-strong transition-colors hover:bg-accent hover:text-accent-text"
             >
               {latestRelease.versionTag}
@@ -249,7 +249,7 @@ const heroHighlights = features.slice(0, 3);
                 <h3 class="mt-0 mb-2 text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
                   <a
                     class="inline-flex items-start gap-1.5"
-                    href={localizePath(hasLiveChangelogs ? `/changelog/${entry.slug}` : "/changelog", locale)}
+                    href={localizePath(hasLiveChangelogs ? `/changelog/${entry.slug}.html` : "/changelog", locale)}
                   >
                     <span>{entry.title}</span>
                     <ArrowUpRight

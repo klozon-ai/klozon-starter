@@ -11,7 +11,7 @@ interface Props {
 
 const { course, locale } = Astro.props;
 const t = getMessages(locale);
-const href = localizePath(`/courses/${course.slug}`, locale);
+const href = localizePath(`/courses/${course.slug}.html`, locale);
 const levelMap = t.levelLabels as Record<string, string>;
 const levelLabel = course.level ? (levelMap[course.level] ?? course.level) : "";
 const coverUrl = getMediaUrl(course.coverImage);

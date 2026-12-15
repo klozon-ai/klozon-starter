@@ -25,7 +25,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         heading: t.footerStories,
         items: localizedStories.map((item) => ({
           title: item.title,
-          url: localizePath(`/stories/${item.slug}`, locale),
+          url: localizePath(`/stories/${item.slug}.html`, locale),
           summary: item.summary,
         })),
       },

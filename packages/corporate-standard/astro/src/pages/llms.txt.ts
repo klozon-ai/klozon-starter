@@ -18,8 +18,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const localizedNews = localizeList(news.data, locale);
   const localizedPages = localizeList(pages.data, locale);
   const text = buildLlmsTxt({ siteUrl, siteConfig, sections: [
-    { heading: t.llmsProducts, items: localizedProducts.map((item) => ({ title: item.title, url: localizePath(`/products/${item.slug}`, locale), summary: item.summary })) },
-    { heading: t.llmsNews, items: localizedNews.map((item) => ({ title: item.title, url: localizePath(`/news/${item.slug}`, locale), summary: item.summary })) },
+    { heading: t.llmsProducts, items: localizedProducts.map((item) => ({ title: item.title, url: localizePath(`/products/${item.slug}.html`, locale), summary: item.summary })) },
+    { heading: t.llmsNews, items: localizedNews.map((item) => ({ title: item.title, url: localizePath(`/news/${item.slug}.html`, locale), summary: item.summary })) },
     { heading: t.llmsPages, items: localizedPages.filter((item) => item.slug !== "home").filter((item) => getCapabilities(siteConfig).leadForm || item.slug !== "contact").map((item) => ({ title: item.title, url: localizePath(`/${item.slug}`, locale), summary: item.summary })) },
   ] });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

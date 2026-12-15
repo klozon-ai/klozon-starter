@@ -30,7 +30,7 @@ const jsonLd = article
 <BaseLayout
   title={article ? `${article.title} | ${brandName}` : `${t.articleNotFound} | ${brandName}`}
   description={article?.summary ?? siteConfig.seoDefaultDescription}
-  canonical={`${siteUrl}${localizePath(`/news/${slug}`, locale)}`}
+  canonical={`${siteUrl}${localizePath(`/news/${slug}.html`, locale)}`}
   jsonLd={jsonLd}
   siteConfig={siteConfig}
 >

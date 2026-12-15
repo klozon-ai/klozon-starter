@@ -70,7 +70,7 @@ const trustIcons = [Truck, RefreshCw, ShieldCheck, Headphones];
 
       {heroProduct ? (
         <a
-          href={localizePath(`/products/${heroProduct.slug}`, locale)}
+          href={localizePath(`/products/${heroProduct.slug}.html`, locale)}
           class="group relative block overflow-hidden rounded-3xl border border-line/80 bg-card shadow-md transition-all duration-300 hover:shadow-lg"
         >
           <div class="aspect-square overflow-hidden bg-media">
@@ -219,7 +219,7 @@ const trustIcons = [Truck, RefreshCw, ShieldCheck, Headphones];
             )}
           </div>
           <div class="flex flex-wrap gap-3">
-            <a href={localizePath(`/products/${spotlightProduct.slug}`, locale)} class="button button-primary">
+            <a href={localizePath(`/products/${spotlightProduct.slug}.html`, locale)} class="button button-primary">
               {t.viewDetails}
               <ArrowRight size={15} aria-hidden="true" />
             </a>

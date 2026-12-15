@@ -34,7 +34,7 @@ const levelLabel = course.level ? (levelMap[course.level] ?? course.level) : "";
 <BaseLayout
   title={`${course.title} · ${brand}`}
   description={course.summary}
-  canonical={`${getSiteUrl(Astro.url)}${localizePath(`/courses/${course.slug}`, locale)}`}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(`/courses/${course.slug}.html`, locale)}`}
   siteConfig={siteConfig}
 >
   <section class="border-b border-line/80 bg-surface py-14 md:py-20">

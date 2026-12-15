@@ -12,7 +12,7 @@ interface Props {
 
 const { product, locale, showAddButton = true } = Astro.props;
 const t = getMessages(locale);
-const href = localizePath(`/products/${product.slug}`, locale);
+const href = localizePath(`/products/${product.slug}.html`, locale);
 const coverUrl = product.coverImage ? getMediaUrl(product.coverImage) : "";
 const currency = product.currency || "CNY";
 const hasDiscount = typeof product.compareAtPrice === "number" && product.compareAtPrice > product.price;

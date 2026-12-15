@@ -14,7 +14,7 @@ const { story, featured = false, index = 0 } = Astro.props;
 const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const coverUrl = getMediaUrl(story.coverImage);
-const href = localizePath(`/stories/${story.slug}`, locale);
+const href = localizePath(`/stories/${story.slug}.html`, locale);
 const displayIndex = String(index + 1).padStart(2, "0");
 ---
 

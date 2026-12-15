@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const text = buildLlmsTxt({ siteUrl, siteConfig, sections: [
     { heading: t.footerFeatures, items: localizedFeatures.map((item) => ({ title: item.title, url: localizePath("/features", locale), summary: item.summary })) },
     { heading: t.footerPricing, items: localizedPlans.map((item) => ({ title: item.title, url: localizePath("/pricing", locale), summary: item.summary })) },
-    { heading: t.footerChangelog, items: localizedChangelog.map((item) => ({ title: item.title, url: localizePath(`/changelog/${item.slug}`, locale), summary: item.summary })) },
+    { heading: t.footerChangelog, items: localizedChangelog.map((item) => ({ title: item.title, url: localizePath(`/changelog/${item.slug}.html`, locale), summary: item.summary })) },
   ] });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

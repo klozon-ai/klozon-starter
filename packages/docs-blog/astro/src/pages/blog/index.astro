@@ -30,7 +30,7 @@ const brand = getBrandName(siteConfig);
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <h2 class="mt-0 mb-2.5 text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
-                  <a href={localizePath(`/blog/${article.slug}`, locale)}>{article.title}</a>
+                  <a href={localizePath(`/blog/${article.slug}.html`, locale)}>{article.title}</a>
                 </h2>
                 {article.summary && <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-muted">{article.summary}</p>}
                 <p class="m-0 font-mono text-xs text-muted">
@@ -39,7 +39,7 @@ const brand = getBrandName(siteConfig);
               </div>
               <a
                 class="mt-1 shrink-0 text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
-                href={localizePath(`/blog/${article.slug}`, locale)}
+                href={localizePath(`/blog/${article.slug}.html`, locale)}
                 aria-label={article.title}
               >
                 <ArrowUpRight size={18} stroke-width={1.65} aria-hidden="true" />

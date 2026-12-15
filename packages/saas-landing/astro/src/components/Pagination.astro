@@ -17,7 +17,13 @@ const localizedBase = localizePath(basePath, locale);
 const pages = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
   (value) => value === 1 || value === pageCount || Math.abs(value - page) <= 1,
 );
-const pageUrl = (value: number) => (value === 1 ? localizedBase : `${localizedBase}?page=${value}`);
+const [rawPath, rawQuery] = localizedBase.split("?");
+const cleanPath = rawPath.replace(/\/+$/, "") || "/";
+const querySuffix = rawQuery ? `?${rawQuery}` : "";
+const pageUrl = (value: number) =>
+  value === 1
+    ? `${cleanPath}${querySuffix}`
+    : `${cleanPath === "/" ? "" : cleanPath}/${value}${querySuffix}`;
 const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
 const lastItem = Math.min(page * pageSize, total);
 ---

@@ -33,7 +33,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         heading: t.allProducts,
         items: localizedProducts.map((item) => ({
           title: item.title,
-          url: localizePath(`/products/${item.slug}`, locale),
+          url: localizePath(`/products/${item.slug}.html`, locale),
           summary: item.summary,
         })),
       },

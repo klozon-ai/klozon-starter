@@ -16,10 +16,10 @@ export const GET: APIRoute = async ({ url }) => {
     if (p.slug && p.slug !== "home") basePaths.add(`/${p.slug}`);
   }
   for (const c of coursesRes.data) {
-    if (c.slug) basePaths.add(`/courses/${c.slug}`);
+    if (c.slug) basePaths.add(`/courses/${c.slug}.html`);
   }
   for (const a of articlesRes.data) {
-    if (a.slug) basePaths.add(`/articles/${a.slug}`);
+    if (a.slug) basePaths.add(`/articles/${a.slug}.html`);
   }
 
   const urls: string[] = [];

@@ -31,7 +31,7 @@ const related = localizeList(relatedRes.data as Story[], locale).filter((item) =
 <BaseLayout
   title={story ? `${story.title} | ${brand}` : `${t.storyNotFoundTitle} | ${brand}`}
   description={story?.summary ?? siteConfig.seoDefaultDescription}
-  canonical={`${siteUrl}${localizePath(`/stories/${slug}`, locale)}`}
+  canonical={`${siteUrl}${localizePath(`/stories/${slug}.html`, locale)}`}
   siteConfig={siteConfig}
 >
   {!story ? (

@@ -10,7 +10,7 @@ interface Props {
 
 const { article, locale } = Astro.props;
 const t = getMessages(locale);
-const href = localizePath(`/articles/${article.slug}`, locale);
+const href = localizePath(`/articles/${article.slug}.html`, locale);
 ---
 
 <article class="group flex flex-col justify-between rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm">

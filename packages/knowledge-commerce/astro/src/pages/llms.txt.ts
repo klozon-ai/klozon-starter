@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ url }) => {
     `- Consult: ${siteUrl}/contact`,
     "",
     "## Courses",
-    ...courses.map((c) => `- [${c.title}](${siteUrl}/courses/${c.slug}): ${c.summary ?? ""} (${formatPrice(c.price, c.currency)})`),
+    ...courses.map((c) => `- [${c.title}](${siteUrl}/courses/${c.slug}.html): ${c.summary ?? ""} (${formatPrice(c.price, c.currency)})`),
     "",
     "## Membership Plans",
     ...plans.map((p) => `- ${p.title}: ${p.summary ?? ""} (${formatPrice(p.price, p.currency)})`),

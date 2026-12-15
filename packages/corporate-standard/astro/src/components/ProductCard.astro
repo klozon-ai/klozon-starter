@@ -13,7 +13,7 @@ interface Props {
 const { product, siteConfig, index = 0 } = Astro.props;
 const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
-const href = localizePath(`/products/${product.slug}`, locale);
+const href = localizePath(`/products/${product.slug}.html`, locale);
 ---
 
 <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-line/85 bg-card transition-all duration-200 hover:border-line-strong/70 hover:shadow-md focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">

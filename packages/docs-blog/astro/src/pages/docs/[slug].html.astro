@@ -21,7 +21,7 @@ const allDocs = localizeList(allRes.data, locale);
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/docs/${doc.slug}`, locale)}`} siteConfig={siteConfig}>
+<BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/docs/${doc.slug}.html`, locale)}`} siteConfig={siteConfig}>
   <div class="container grid grid-cols-1 items-start gap-10 py-12 md:grid-cols-[240px_1fr] md:gap-14 md:py-16">
     <aside class="md:sticky md:top-24 md:border-r md:border-line/80 md:pr-6">
       <a
@@ -42,7 +42,7 @@ const brand = getBrandName(siteConfig);
                     ? "bg-accent-soft/70 font-semibold text-accent-strong"
                     : "text-muted hover:bg-surface hover:text-ink",
                 ]}
-                href={localizePath(`/docs/${item.slug}`, locale)}
+                href={localizePath(`/docs/${item.slug}.html`, locale)}
                 aria-current={active ? "page" : undefined}
               >
                 {item.title}

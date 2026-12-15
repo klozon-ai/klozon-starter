@@ -176,12 +176,12 @@ const heroLines = (hero?.heading ?? home?.title ?? brandName).split("\n");
             <article class="group grid grid-cols-1 items-center gap-3 py-5 transition-colors hover:bg-surface/60 sm:px-3 md:grid-cols-[130px_1.2fr_1fr_36px] md:gap-6">
               <span class="font-mono text-xs text-muted">{article.category}</span>
               <h3 class="m-0 text-base font-semibold text-ink transition-colors group-hover:text-accent-strong">
-                <a href={localizePath(`/news/${article.slug}`, locale)}>{article.title}</a>
+                <a href={localizePath(`/news/${article.slug}.html`, locale)}>{article.title}</a>
               </h3>
               <p class="m-0 hidden text-sm text-muted md:block">{article.summary}</p>
               <a
                 class="hidden justify-end text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink md:inline-flex"
-                href={localizePath(`/news/${article.slug}`, locale)}
+                href={localizePath(`/news/${article.slug}.html`, locale)}
                 aria-label={t.readArticleAria(article.title)}
               >
                 <ArrowUpRight size={18} stroke-width={1.6} aria-hidden="true" />

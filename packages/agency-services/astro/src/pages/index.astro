@@ -71,7 +71,7 @@ const capabilities = getCapabilities(siteConfig);
           {services.map((item: Service, index: number) => (
             <a
               class="group flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm sm:p-7"
-              href={localizePath(`/services/${item.slug}`, locale)}
+              href={localizePath(`/services/${item.slug}.html`, locale)}
             >
               <span class="mb-4 font-mono text-xs font-semibold tracking-widest uppercase text-accent-strong">
                 {item.practiceArea || String(index + 1).padStart(2, "0")}
@@ -103,7 +103,7 @@ const capabilities = getCapabilities(siteConfig);
           {cases.map((item: CaseStudy) => (
             <a
               class="group flex flex-col rounded-2xl border border-line/85 bg-card p-7 transition-all duration-200 hover:border-line-strong/70 hover:shadow-md"
-              href={localizePath(`/cases/${item.slug}`, locale)}
+              href={localizePath(`/cases/${item.slug}.html`, locale)}
             >
               <div class="mb-4 flex items-center justify-between gap-3">
                 {item.industry ? (

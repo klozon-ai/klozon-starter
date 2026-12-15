@@ -62,7 +62,7 @@ const jsonLd = product
 <BaseLayout
   title={product ? `${product.title} — ${brand}` : `${t.notFoundTitle} — ${brand}`}
   description={product?.summary || siteConfig.seoDefaultDescription}
-  canonical={product ? `${siteUrl}${localizePath(`/products/${product.slug}`, locale)}` : undefined}
+  canonical={product ? `${siteUrl}${localizePath(`/products/${product.slug}.html`, locale)}` : undefined}
   jsonLd={jsonLd}
   siteConfig={siteConfig}
 >

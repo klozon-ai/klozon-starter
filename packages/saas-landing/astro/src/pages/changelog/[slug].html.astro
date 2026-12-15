@@ -17,7 +17,7 @@ if (!entry) return new Response("Not Found", { status: 404 });
 const brand = getBrandName(siteConfig);
 ---
 
-<BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/changelog/${entry.slug}`, locale)}`} siteConfig={siteConfig}>
+<BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/changelog/${entry.slug}.html`, locale)}`} siteConfig={siteConfig}>
   <article class="py-14 md:py-20">
     <div class="container max-w-3xl">
       <a
