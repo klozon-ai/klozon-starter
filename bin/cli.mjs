@@ -85,10 +85,10 @@ Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
 
 \`\`\`bash
 # 基于当前本地模板初始化完整站点工作区
-klz init my-site --starter --starter-dir .
+klz init my-template --starter --starter-dir ./template
 
 # 进入站点目录并启动前后端开发环境
-cd my-site
+cd my-template
 klz dev
 \`\`\`
 
