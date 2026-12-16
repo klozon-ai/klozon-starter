@@ -1,20 +1,71 @@
 export type Locale = "zh" | "en";
+export type PageKey = "home" | "about";
 
-const messages = {
+export const DEFAULT_LOCALE: Locale = "zh";
+export const SUPPORTED_LOCALES: readonly Locale[] = ["zh", "en"];
+
+const uiMessages = {
   zh: {
-    badge: "Klozon AI 开发基础模板",
-    title: "从这里开始构建你的站点",
-    subtitle: "内置 Astro + React + Tailwind CSS + Lucide + 中英文 + SEO & GEO 底座。",
-    toggleLang: "English",
+    htmlLang: "zh-CN",
+    nav: {
+      home: "首页",
+      about: "关于我们",
+    },
+    toggleLang: "EN",
+    toggleLangLabel: "切换到英文",
+    themeLight: "切换到浅色模式",
+    themeDark: "切换到暗黑模式",
+    dataSource: "数据源",
+    sourceLabels: {
+      api: "Klozon API",
+      mock: "本地 Mock",
+    },
+    footerNote: "基于 Klozon Starter 构建",
+    llmsLink: "llms.txt",
   },
   en: {
-    badge: "Klozon AI Base Template",
-    title: "Start building your site here",
-    subtitle: "Includes Astro + React + Tailwind CSS + Lucide + ZH/EN i18n + SEO & GEO baseline.",
+    htmlLang: "en",
+    nav: {
+      home: "Home",
+      about: "About",
+    },
     toggleLang: "中文",
+    toggleLangLabel: "Switch to Chinese",
+    themeLight: "Switch to light mode",
+    themeDark: "Switch to dark mode",
+    dataSource: "Data source",
+    sourceLabels: {
+      api: "Klozon API",
+      mock: "Local Mock",
+    },
+    footerNote: "Built with Klozon Starter",
+    llmsLink: "llms.txt",
   },
 } as const;
 
+export function resolveLocale(param?: string): Locale {
+  return param === "en" ? "en" : DEFAULT_LOCALE;
+}
+
+export function getAlternateLocale(locale: Locale): Locale {
+  return locale === "zh" ? "en" : "zh";
+}
+
 export function getMessages(locale: Locale) {
-  return messages[locale] ?? messages.zh;
+  return uiMessages[locale] ?? uiMessages[DEFAULT_LOCALE];
+}
+
+export function localizedPath(locale: Locale, page: PageKey): string {
+  const prefix = locale === "en" ? "/en" : "";
+  if (page === "home") {
+    return prefix || "/";
+  }
+  return `${prefix}/${page}`;
+}
+
+export function getLocaleStaticPaths() {
+  return [
+    { params: { lang: undefined } },
+    { params: { lang: "en" } },
+  ];
 }

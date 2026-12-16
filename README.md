@@ -5,9 +5,10 @@ Minimal AI-ready base template starter for Klozon.
 Includes:
 - Astro + React + Tailwind CSS + Lucide icons
 - `@klozon-ai/core` & `@klozon-ai/astro`
-- ZH/EN i18n baseline
-- SEO (`sitemap`, JSON-LD, OpenGraph, `robots.txt`) & GEO (`llms.txt`)
-- Dual-mode data loader (`KLOZON_BASE_URL` or `mock-data.json` fallback)
+- Shared `BaseLayout` with Header, Footer, and flicker-free Dark Mode toggle
+- Static ZH/EN routes (`/`, `/about`, `/en`, `/en/about`)
+- SEO (`sitemap`, JSON-LD, OpenGraph, `hreflang`, `robots.txt`) & GEO (`llms.txt`)
+- Dual-mode data loader (`KLOZON_BASE_URL` or Klozon `mock-data.json` fallback)
 
 ## Usage
 

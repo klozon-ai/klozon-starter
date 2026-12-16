@@ -6,3 +6,5 @@ dist/
 .workbuddy-ai/
 *.tgz
 .DS_Store
+.astro
+.logs

@@ -1,9 +1,23 @@
 import mockData from "../mock-data.json";
+import type { Locale } from "./i18n";
+
+export type LocalizedText = string | Record<Locale, string>;
 
 export interface SiteData {
   siteConfig: typeof mockData.siteConfig;
   homePage: typeof mockData.homePage;
+  aboutPage: typeof mockData.aboutPage;
   source: "api" | "mock";
+}
+
+/**
+ * Resolve either a plain string from CMS payloads or a bilingual object from mock-data.json.
+ */
+export function pickLocalized(value: LocalizedText, locale: Locale): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  return value[locale] ?? value.zh;
 }
 
 /**
@@ -28,6 +42,7 @@ export async function loadSiteData(): Promise<SiteData> {
     return {
       siteConfig: { ...mockData.siteConfig, ...item },
       homePage: mockData.homePage,
+      aboutPage: mockData.aboutPage,
       source: "api",
     };
   } catch {

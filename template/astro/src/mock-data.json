@@ -1,7 +1,14 @@
 {
   "siteConfig": {
-    "siteName": "Klozon Base",
-    "description": "Minimal AI-ready base template with SEO, GEO, and bilingual support.",
+    "siteName": "Klozon",
+    "tagline": {
+      "zh": "AI 原生全栈建站与内容引擎",
+      "en": "AI-Native Full-Stack Site & Content Engine"
+    },
+    "description": {
+      "zh": "Klozon 提供声明式 Schema、无头内容接口、双语路由、暗黑主题与 SEO/GEO 底座，助力快速构建现代站点。",
+      "en": "Klozon delivers declarative schemas, headless content APIs, bilingual routing, dark mode, and SEO/GEO primitives for modern sites."
+    },
     "capabilities": {
       "auth": false,
       "commerce": false,
@@ -10,8 +17,127 @@
     }
   },
   "homePage": {
-    "title": "Klozon Base",
+    "title": "Klozon",
     "slug": "home",
-    "summary": "Minimal AI-ready base template ready for custom industry design."
+    "summary": "Build fast, maintainable AI-ready websites with Klozon.",
+    "content": {
+      "zh": {
+        "badge": "Klozon Starter MVP",
+        "headline": "用更少样板代码，更快上线你的 Klozon 站点",
+        "subheadline": "开箱即用的极简开发底座：内置 Astro、React、Tailwind CSS、中英文路由、暗黑模式切换，以及 SEO 与 GEO 最佳实践。",
+        "primaryCta": "了解 Klozon",
+        "secondaryCta": "查看 llms.txt",
+        "featuresTitle": "内置核心能力",
+        "features": [
+          {
+            "key": "architecture",
+            "title": "声明式双模式数据层",
+            "description": "配置 KLOZON_BASE_URL 自动对接 Klozon 引擎接口，未配置时平滑回退到本地 mock-data.json，开发预览零阻力。"
+          },
+          {
+            "key": "experience",
+            "title": "中英文路由与暗黑模式",
+            "description": "原生静态化中英文路径与无闪烁暗黑主题切换，语义化 CSS Token 便于快速定制品牌视觉。"
+          },
+          {
+            "key": "discovery",
+            "title": "SEO 与 GEO 原生就绪",
+            "description": "默认输出 Sitemap、OpenGraph、JSON-LD 结构化数据与 llms.txt，同时服务搜索引擎与 AI 检索。"
+          }
+        ],
+        "statusTitle": "模板运行状态",
+        "statusDescription": "当前为最小可运行 MVP 模板，你可以直接替换 mock-data.json 或连接 Klozon 后端开始业务开发。"
+      },
+      "en": {
+        "badge": "Klozon Starter MVP",
+        "headline": "Ship your Klozon site faster with minimal boilerplate",
+        "subheadline": "A clean, production-ready baseline featuring Astro, React, Tailwind CSS, bilingual routes, dark mode, and built-in SEO & GEO.",
+        "primaryCta": "About Klozon",
+        "secondaryCta": "View llms.txt",
+        "featuresTitle": "Built-in Foundations",
+        "features": [
+          {
+            "key": "architecture",
+            "title": "Dual-Mode Data Layer",
+            "description": "Connects to Klozon APIs when KLOZON_BASE_URL is set, and seamlessly falls back to local mock-data.json for instant preview."
+          },
+          {
+            "key": "experience",
+            "title": "Bilingual & Dark Mode",
+            "description": "Static ZH/EN routing paired with flicker-free dark mode and semantic CSS tokens for effortless brand theming."
+          },
+          {
+            "key": "discovery",
+            "title": "SEO & GEO Ready",
+            "description": "Ships with Sitemap, OpenGraph, JSON-LD structured data, and llms.txt to serve both search engines and AI agents."
+          }
+        ],
+        "statusTitle": "Runtime Status",
+        "statusDescription": "This is a minimal runnable MVP template. Customize mock-data.json or point to a Klozon backend to start building."
+      }
+    }
+  },
+  "aboutPage": {
+    "title": "About Klozon",
+    "slug": "about",
+    "summary": "Learn about Klozon's architecture, design principles, and AI-native workflow.",
+    "content": {
+      "zh": {
+        "badge": "关于我们",
+        "headline": "打造面向 AI 时代的轻量建站底座",
+        "intro": "Klozon 专注于将结构化内容管理、声明式数据模型与现代前端工程结合在一起，让团队和 AI Agent 都能以清晰、可预测的方式协作交付网站。",
+        "missionTitle": "我们的设计原则",
+        "principles": [
+          {
+            "title": "默认极简",
+            "description": "只保留真实业务需要的最小依赖与清晰分层，避免臃肿抽象，打开项目即可快速上手。"
+          },
+          {
+            "title": "面向 Agent 友好",
+            "description": "稳定的 Schema 契约、可读的目录结构和原生 llms.txt，让人类开发者与 AI 工具高效协同。"
+          },
+          {
+            "title": "生产级可扩展",
+            "description": "从单页展示到多语言内容站，均可平滑接入 Klozon 引擎的 API、路由与权限体系。"
+          }
+        ],
+        "stackTitle": "技术栈一览",
+        "stackItems": [
+          "Astro 5 + React 19",
+          "Tailwind CSS v4",
+          "Lucide Icons",
+          "@klozon-ai/core & @klozon-ai/astro"
+        ],
+        "backCta": "返回首页"
+      },
+      "en": {
+        "badge": "About Us",
+        "headline": "A lightweight web foundation built for the AI era",
+        "intro": "Klozon combines structured content management, declarative data models, and modern frontend engineering so teams and AI agents can ship maintainable sites together.",
+        "missionTitle": "Our Design Principles",
+        "principles": [
+          {
+            "title": "Minimal by Default",
+            "description": "Only essential dependencies and clean boundaries—no heavy abstractions, easy to read and extend from day one."
+          },
+          {
+            "title": "Agent-Friendly",
+            "description": "Predictable schema contracts, clear conventions, and native llms.txt support for seamless human-AI collaboration."
+          },
+          {
+            "title": "Built to Scale",
+            "description": "Start as a static MVP and grow smoothly into a full Klozon-powered site with live APIs, routes, and workflows."
+          }
+        ],
+        "stackTitle": "Core Stack",
+        "stackItems": [
+          "Astro 5 + React 19",
+          "Tailwind CSS v4",
+          "Lucide Icons",
+          "@klozon-ai/core & @klozon-ai/astro"
+        ],
+        "backCta": "Back to Home"
+      }
+    }
   }
 }
