@@ -34,7 +34,22 @@ if (existsSync(dest) && readdirSync(dest).length > 0 && !force) {
   process.exit(1);
 }
 
-const IGNORED_TEMPLATE_ENTRIES = new Set(["node_modules", ".astro", ".logs", ".vite", ".DS_Store"]);
+const IGNORED_TEMPLATE_ENTRIES = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  ".astro",
+  ".next",
+  ".nuxt",
+  ".output",
+  ".svelte-kit",
+  ".vite",
+  ".turbo",
+  ".parcel-cache",
+  ".logs",
+  ".DS_Store",
+]);
 
 const templateDest = resolve(dest, "template");
 mkdirSync(templateDest, { recursive: true });
