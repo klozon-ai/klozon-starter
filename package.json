@@ -21,6 +21,9 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node --test ./bin/cli.test.mjs"
+    "test": "node --test ./bin/cli.test.mjs",
+    "release:patch": "bash ./scripts/publish-npm.sh patch",
+    "release:minor": "bash ./scripts/publish-npm.sh minor",
+    "release:major": "bash ./scripts/publish-npm.sh major"
   }
 }
