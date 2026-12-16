@@ -19,6 +19,9 @@ test("npx CLI scaffolds base template and updates template.yaml name", () => {
     assert.ok(existsSync(join(dir, "template/template.manifest.json")));
     assert.ok(existsSync(join(dir, "template/styles/default.yaml")));
     assert.ok(existsSync(join(dir, "template/astro/package.json")));
+    assert.ok(existsSync(join(dir, "template/astro/pnpm-workspace.yaml")));
+    assert.ok(!existsSync(join(dir, "template/astro/node_modules")));
+    assert.ok(!existsSync(join(dir, "template/astro/.logs")));
     const yaml = readFileSync(join(dir, "template/template.yaml"), "utf8");
     assert.match(yaml, /^name: demo-tpl$/m);
   } finally {

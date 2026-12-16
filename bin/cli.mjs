@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -34,9 +34,15 @@ if (existsSync(dest) && readdirSync(dest).length > 0 && !force) {
   process.exit(1);
 }
 
+const IGNORED_TEMPLATE_ENTRIES = new Set(["node_modules", ".astro", ".logs", ".vite", ".DS_Store"]);
+
 const templateDest = resolve(dest, "template");
 mkdirSync(templateDest, { recursive: true });
-cpSync(templateRoot, templateDest, { recursive: true, force: true });
+cpSync(templateRoot, templateDest, {
+  recursive: true,
+  force: true,
+  filter: (src) => !IGNORED_TEMPLATE_ENTRIES.has(basename(src)),
+});
 
 if (name) {
   const yamlPath = resolve(templateDest, "template.yaml");
