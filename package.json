@@ -1,10 +1,19 @@
 {
-  "name": "@klozon-ai/starter-workspace",
-  "private": true,
+  "name": "@klozon-ai/starter",
+  "version": "0.1.0",
+  "description": "AI-ready minimal base template starter for Klozon (Astro, React, Tailwind CSS, Lucide, ZH/EN i18n, SEO & GEO)",
+  "license": "Apache-2.0",
   "type": "module",
+  "bin": {
+    "klozon-starter": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "template",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
-    "test": "pnpm --dir registry test",
-    "verify:http": "pnpm --dir registry verify:http",
-    "pack:starter": "./scripts/pack.sh"
+    "test": "node --test ./bin/cli.test.mjs"
   }
 }

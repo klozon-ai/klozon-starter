@@ -1,0 +1,23 @@
+schemaVersion: 1
+name: default
+version: 0.1.0
+title: Minimal Neutral
+tokens:
+  color:
+    paper: "#ffffff"
+    ink: "#111827"
+    accent: "#2563eb"
+    accentText: "#ffffff"
+    accentHover: "#1d4ed8"
+    accentSoft: "#eff6ff"
+  font:
+    sans: "system-ui, -apple-system, sans-serif"
+    mono: "ui-monospace, SFMono-Regular, monospace"
+  radius:
+    small: "0.25rem"
+    medium: "0.5rem"
+    large: "1rem"
+  spacing:
+    unit: "0.25rem"
+    container: "72rem"
+    section: "4rem"

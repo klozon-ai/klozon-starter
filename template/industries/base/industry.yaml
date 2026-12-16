@@ -1,0 +1,8 @@
+schemaVersion: 1
+name: base
+version: 0.1.0
+title: Base
+preset: corporate-showcase
+schemas: []
+presets: []
+views: []

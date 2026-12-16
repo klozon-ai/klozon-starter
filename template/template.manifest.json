@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "template": "base",
+  "requiredTypes": [
+    "site_config",
+    "page"
+  ],
+  "requiredFields": {
+    "site_config": [
+      "siteName",
+      "capabilities"
+    ],
+    "page": [
+      "title",
+      "slug",
+      "summary"
+    ]
+  }
+}

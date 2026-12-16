@@ -1,0 +1,20 @@
+schemaVersion: 1
+name: base
+version: 0.1.0
+title: Klozon AI Base Template
+industries:
+  - base
+frameworks:
+  astro:
+    version: 0.1.0
+    directory: astro
+    engine: ">=0.1.0 <1.0.0"
+    sdk: "0.1.0"
+styles:
+  - default
+manifest: template.manifest.json
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true

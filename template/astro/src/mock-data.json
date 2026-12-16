@@ -1,0 +1,17 @@
+{
+  "siteConfig": {
+    "siteName": "Klozon Base",
+    "description": "Minimal AI-ready base template with SEO, GEO, and bilingual support.",
+    "capabilities": {
+      "auth": false,
+      "commerce": false,
+      "leadForm": true,
+      "aiSupport": true
+    }
+  },
+  "homePage": {
+    "title": "Klozon Base",
+    "slug": "home",
+    "summary": "Minimal AI-ready base template ready for custom industry design."
+  }
+}
