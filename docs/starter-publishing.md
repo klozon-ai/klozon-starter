@@ -33,8 +33,7 @@ paths. Publish in dependency order:
 
 1. `@klozon-ai/core` plus the framework adapters (`@klozon-ai/astro`, `@klozon-ai/next`,
    `@klozon-ai/nuxt`, `@klozon-ai/svelte`);
-2. `@klozon-ai/create-site`, whose curated registry mirrors this one;
-3. `@klozon-ai/starter-corporate-standard`.
+2. `@klozon-ai/starter-corporate-standard`.
 
 `klz init` still succeeds when a pinned SDK version is missing, but `pnpm install`
 in the generated site cannot resolve `@klozon-ai/*`, so publish the SDK first.
@@ -73,8 +72,7 @@ it in exactly one place to avoid ambiguity.
 
 Capability and framework names are **data, not a whitelist**: the engine
 validates them with `internal/naming.ValidIdentifier`
-(`^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$`, 1-64 characters), and
-`@klozon-ai/create-site` mirrors the same rule. Adding a new capability or
+(`^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$`, 1-64 characters). Adding a new capability or
 framework must not require an engine or CLI release. `capabilities` must be a
 `name: boolean` mapping in both files — an array is rejected, because the engine
 unmarshals it into `map[string]bool`.
@@ -127,12 +125,12 @@ includes `version`, `source`, `integrity`, `frameworks`, `styles`, `engine`,
 themselves; it is not stored in JSON. Other resolution bypasses the curated
 registry entirely and uses the same artifact safety checks afterward.
 
-Three independent implementations consume this contract — `registry/contract.mjs`,
-the Go engine (`internal/starter/remote`) and `@klozon-ai/create-site` — and nothing
+Two independent implementations consume this contract — `registry/contract.mjs`
+and the Go engine (`internal/starter/remote`) — and nothing
 in the type system links them. `registry/parity.test.mjs` guards the shared
 constants (64 KiB, 32 entries, schema version 1) and the declarative-name rule
-against the sibling checkouts, skipping when they are absent. Run it with
-`KLZ_ENGINE_REPO` / `KLZ_SDK_REPO` set to explicit paths in CI so a divergence
+against the sibling checkout, skipping when it is absent. Run it with
+`KLZ_ENGINE_REPO` set to an explicit path in CI so a divergence
 fails instead of silently skipping.
 
 `registry/fixtures.mjs` generates the shared valid, tampered,
