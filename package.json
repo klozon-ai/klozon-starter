@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
-    "klozon-starter": "./bin/cli.mjs"
+    "klozon-starter": "bin/cli.mjs"
   },
   "files": [
     "bin",
@@ -13,6 +13,13 @@
     "LICENSE",
     "README.md"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon-starter.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test": "node --test ./bin/cli.test.mjs"
   }
