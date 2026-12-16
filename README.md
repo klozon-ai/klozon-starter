@@ -13,7 +13,7 @@ Includes:
 ## Usage
 
 ```bash
-npx @klozon-ai/starter my-template --name my-template
+npx @klozon-ai/starter@latest my-template --name my-template
 ```
 
 This scaffolds the starter under `my-template/template/`, matching the `klz` workspace layout.

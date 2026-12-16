@@ -10,6 +10,9 @@
   "files": [
     "bin",
     "template",
+    "!**/node_modules",
+    "!**/.logs",
+    "!**/.DS_Store",
     "LICENSE",
     "README.md"
   ],
