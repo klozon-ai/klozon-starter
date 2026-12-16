@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AI-ready minimal base template starter for Klozon (Astro, React, Tailwind CSS, Lucide, ZH/EN i18n, SEO & GEO)",
   "license": "Apache-2.0",
   "type": "module",
