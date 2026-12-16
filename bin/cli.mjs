@@ -34,11 +34,12 @@ if (existsSync(dest) && readdirSync(dest).length > 0 && !force) {
   process.exit(1);
 }
 
-mkdirSync(dest, { recursive: true });
-cpSync(templateRoot, dest, { recursive: true, force: true });
+const templateDest = resolve(dest, "template");
+mkdirSync(templateDest, { recursive: true });
+cpSync(templateRoot, templateDest, { recursive: true, force: true });
 
 if (name) {
-  const yamlPath = resolve(dest, "template.yaml");
+  const yamlPath = resolve(templateDest, "template.yaml");
   if (existsSync(yamlPath)) {
     const raw = readFileSync(yamlPath, "utf8");
     const updated = raw.replace(/^name:\s*.+$/m, `name: ${name}`);

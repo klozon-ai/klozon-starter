@@ -16,4 +16,6 @@ Includes:
 npx @klozon-ai/starter my-template --name my-template
 ```
 
+This scaffolds the starter under `my-template/template/`, matching the `klz` workspace layout.
+
 Industry templates have moved to `klozon-templates`.

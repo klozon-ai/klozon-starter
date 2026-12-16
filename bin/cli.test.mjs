@@ -15,11 +15,11 @@ test("npx CLI scaffolds base template and updates template.yaml name", () => {
     execFileSync(process.execPath, [cliPath, dir, "--name", "demo-tpl", "--force"], {
       stdio: "pipe",
     });
-    assert.ok(existsSync(join(dir, "template.yaml")));
-    assert.ok(existsSync(join(dir, "template.manifest.json")));
-    assert.ok(existsSync(join(dir, "styles/default.yaml")));
-    assert.ok(existsSync(join(dir, "astro/package.json")));
-    const yaml = readFileSync(join(dir, "template.yaml"), "utf8");
+    assert.ok(existsSync(join(dir, "template/template.yaml")));
+    assert.ok(existsSync(join(dir, "template/template.manifest.json")));
+    assert.ok(existsSync(join(dir, "template/styles/default.yaml")));
+    assert.ok(existsSync(join(dir, "template/astro/package.json")));
+    const yaml = readFileSync(join(dir, "template/template.yaml"), "utf8");
     assert.match(yaml, /^name: demo-tpl$/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
