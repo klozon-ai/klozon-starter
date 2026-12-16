@@ -77,22 +77,17 @@ Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
 
 - \`template/\`：Klozon 模板目录（含 \`template.yaml\`、\`template.manifest.json\`、\`styles/\` 与 \`astro/\` 前端代码）
 
-> 以下两种使用方式**二选一**即可。请保持 \`template/\` 目录干净，不要在执行 \`klz init\` 前运行 \`pnpm install\`。
+## 方式一：就地接入 \`klz\` 服务端能力（推荐）
 
-## 方式一：配合 \`klz\` CLI 使用（推荐）
-
-如果你已经安装 \`klz\`，可以在当前目录直接基于此模板初始化完整站点工作区（包含数据库、API 与前端）：
+如果你已经安装 \`klz\`，可以在当前模板目录直接执行 \`klz starter setup\` 进行服务化加强（保留当前 \`template/\`，就地补齐数据库、API、Schema 与鉴权配置）：
 
 \`\`\`bash
-# 基于当前本地模板初始化完整站点工作区
-klz init my-template --starter --starter-dir ./template
+# 在当前目录就地接入 Klozon 服务端能力
+klz starter setup
 
-# 进入站点目录并启动前后端开发环境
-cd my-template
+# 直接启动前后端开发环境
 klz dev
 \`\`\`
-
-> 若此前已在 \`template/astro\` 中运行过 \`pnpm install\`，请先执行 \`rm -rf template/astro/node_modules\` 清理软链接后再运行 \`klz init\`，否则会触发 \`UNSAFE_BUNDLE_LINK\` 校验错误。
 
 常用模板校验与预览命令：
 
@@ -106,7 +101,7 @@ klz template check ./template
 
 ## 方式二：仅独立运行前端模板
 
-如果不需要 \`klz\` 完整工作区，只想直接预览和开发前端页面：
+如果暂时不需要服务端能力，只想先开发和预览前端页面（后续随时可以回到项目根目录执行 \`klz starter setup\` 接入服务端）：
 
 \`\`\`bash
 cd template/astro
