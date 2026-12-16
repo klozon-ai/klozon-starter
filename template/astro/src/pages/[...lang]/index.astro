@@ -19,6 +19,12 @@ const page = data.homePage.content[locale];
 const siteName = data.siteConfig.siteName;
 const tagline = pickLocalized(data.siteConfig.tagline, locale);
 const description = pickLocalized(data.siteConfig.description, locale);
+
+const cardActions = [
+  { href: localizedPath(locale, "about"), label: page.primaryCta },
+  { href: localizedPath(locale === "zh" ? "en" : "zh", "home"), label: t.toggleLangLabel },
+  { href: "/llms.txt", label: page.secondaryCta },
+];
 ---
 
 <BaseLayout
@@ -30,64 +36,97 @@ const description = pickLocalized(data.siteConfig.description, locale);
   currentPage="home"
   source={data.source}
 >
-  <section class="max-w-3xl">
-    <span class="inline-flex items-center rounded-full bg-[var(--color-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
-      {page.badge}
-    </span>
-    <h1 class="mt-5 text-3xl font-bold tracking-tight text-[var(--color-ink)] sm:text-5xl">
-      {page.headline}
-    </h1>
-    <p class="mt-4 text-base leading-7 text-[var(--color-muted)] sm:text-lg">
-      {page.subheadline}
-    </p>
-    <div class="mt-8 flex flex-wrap items-center gap-3">
-      <a
-        href={localizedPath(locale, "about")}
-        class="inline-flex items-center justify-center rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--color-accent-text)] transition-colors hover:bg-[var(--color-accent-hover)]"
-      >
-        {page.primaryCta}
-      </a>
-      <a
-        href="/llms.txt"
-        class="inline-flex items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
-      >
-        {page.secondaryCta}
-      </a>
+  <section class="grid gap-8 pb-14 lg:grid-cols-12 lg:items-end">
+    <div class="lg:col-span-7">
+      <span class="chip-mono text-[var(--color-accent)] border-[var(--color-accent-border)] bg-[var(--color-accent-soft)]">
+        {page.badge}
+      </span>
+      <h1 class="mt-5 text-3xl font-bold tracking-tight text-[var(--color-ink)] sm:text-5xl sm:leading-[1.12]">
+        {page.headline}
+      </h1>
+    </div>
+
+    <div class="lg:col-span-5">
+      <p class="text-sm leading-7 text-[var(--color-muted)] sm:text-base">
+        {page.subheadline}
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href={localizedPath(locale, "about")} class="btn-accent group">
+          <span>{page.primaryCta}</span>
+          <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+        </a>
+        <a href="/llms.txt" class="btn-ghost group">
+          <span>{page.secondaryCta}</span>
+          <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+        </a>
+      </div>
     </div>
   </section>
 
-  <section class="mt-16">
-    <h2 class="text-xl font-semibold tracking-tight text-[var(--color-ink)]">
-      {page.featuresTitle}
-    </h2>
-    <div class="mt-6 grid gap-5 sm:grid-cols-3">
+  <section class="border-t border-[var(--color-border)] pt-12">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">
+        {page.featuresTitle}
+      </h2>
+      <a href={localizedPath(locale, "about")} class="btn-ghost group">
+        <span>{t.nav.about}</span>
+        <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+      </a>
+    </div>
+
+    <div class="mt-6 grid overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] divide-y divide-[var(--color-border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       {
-        page.features.map((feature, index) => (
-          <article class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] font-mono text-xs font-bold text-[var(--color-accent)]">
-              0{index + 1}
-            </span>
-            <h3 class="mt-4 text-base font-semibold text-[var(--color-ink)]">
-              {feature.title}
-            </h3>
-            <p class="mt-2 text-sm leading-6 text-[var(--color-muted)]">
-              {feature.description}
-            </p>
-          </article>
-        ))
+        page.features.map((feature, index) => {
+          const isPrimary = index === 0;
+          const action = cardActions[index] ?? cardActions[0];
+          return (
+            <article class="flex flex-col justify-between p-6">
+              <div>
+                <div class="flex items-baseline gap-2.5">
+                  <span
+                    class:list={[
+                      "font-mono text-xs font-semibold",
+                      isPrimary ? "text-[var(--color-accent)]" : "text-[var(--color-subtle)]",
+                    ]}
+                  >
+                    0{index + 1}
+                  </span>
+                  <h3 class="text-base font-semibold tracking-tight text-[var(--color-ink)]">
+                    {feature.title}
+                  </h3>
+                </div>
+                <p class="mt-2.5 text-sm leading-6 text-[var(--color-muted)]">
+                  {feature.description}
+                </p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  {feature.tags.map((tag) => <span class="chip-mono">{tag}</span>)}
+                </div>
+              </div>
+
+              <a
+                href={action.href}
+                class:list={[
+                  "group mt-6 w-full font-mono",
+                  isPrimary ? "btn-accent" : "btn-ghost",
+                ]}
+              >
+                <span class="truncate">{action.label}</span>
+                <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+              </a>
+            </article>
+          );
+        })
       }
     </div>
   </section>
 
-  <section class="mt-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-semibold text-[var(--color-ink)]">{page.statusTitle}</h2>
-      <span class="rounded-full bg-[var(--color-accent-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--color-accent)]">
-        {t.dataSource}: {t.sourceLabels[data.source]}
-      </span>
+  <section class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-5">
+    <div>
+      <h2 class="text-sm font-semibold text-[var(--color-ink)]">{page.statusTitle}</h2>
+      <p class="mt-1 text-sm text-[var(--color-muted)]">{page.statusDescription}</p>
     </div>
-    <p class="mt-2 text-sm leading-6 text-[var(--color-muted)]">
-      {page.statusDescription}
-    </p>
+    <span class="chip-mono">
+      {t.dataSource}: {t.sourceLabels[data.source]}
+    </span>
   </section>
 </BaseLayout>

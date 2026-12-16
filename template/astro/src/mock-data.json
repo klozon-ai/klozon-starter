@@ -32,17 +32,20 @@
           {
             "key": "architecture",
             "title": "声明式双模式数据层",
-            "description": "配置 KLOZON_BASE_URL 自动对接 Klozon 引擎接口，未配置时平滑回退到本地 mock-data.json，开发预览零阻力。"
+            "description": "配置 KLOZON_BASE_URL 自动对接 Klozon 引擎接口，未配置时平滑回退到本地 mock-data.json，开发预览零阻力。",
+            "tags": ["KLOZON_BASE_URL", "mock-data.json"]
           },
           {
             "key": "experience",
             "title": "中英文路由与暗黑模式",
-            "description": "原生静态化中英文路径与无闪烁暗黑主题切换，语义化 CSS Token 便于快速定制品牌视觉。"
+            "description": "原生静态化中英文路径与无闪烁暗黑主题切换，语义化 CSS Token 便于快速定制品牌视觉。",
+            "tags": ["/en", "dark-mode", "tokens"]
           },
           {
             "key": "discovery",
             "title": "SEO 与 GEO 原生就绪",
-            "description": "默认输出 Sitemap、OpenGraph、JSON-LD 结构化数据与 llms.txt，同时服务搜索引擎与 AI 检索。"
+            "description": "默认输出 Sitemap、OpenGraph、JSON-LD 结构化数据与 llms.txt，同时服务搜索引擎与 AI 检索。",
+            "tags": ["llms.txt", "sitemap", "robots.txt"]
           }
         ],
         "statusTitle": "模板运行状态",
@@ -59,17 +62,20 @@
           {
             "key": "architecture",
             "title": "Dual-Mode Data Layer",
-            "description": "Connects to Klozon APIs when KLOZON_BASE_URL is set, and seamlessly falls back to local mock-data.json for instant preview."
+            "description": "Connects to Klozon APIs when KLOZON_BASE_URL is set, and seamlessly falls back to local mock-data.json for instant preview.",
+            "tags": ["KLOZON_BASE_URL", "mock-data.json"]
           },
           {
             "key": "experience",
             "title": "Bilingual & Dark Mode",
-            "description": "Static ZH/EN routing paired with flicker-free dark mode and semantic CSS tokens for effortless brand theming."
+            "description": "Static ZH/EN routing paired with flicker-free dark mode and semantic CSS tokens for effortless brand theming.",
+            "tags": ["/en", "dark-mode", "tokens"]
           },
           {
             "key": "discovery",
             "title": "SEO & GEO Ready",
-            "description": "Ships with Sitemap, OpenGraph, JSON-LD structured data, and llms.txt to serve both search engines and AI agents."
+            "description": "Ships with Sitemap, OpenGraph, JSON-LD structured data, and llms.txt to serve both search engines and AI agents.",
+            "tags": ["llms.txt", "sitemap", "robots.txt"]
           }
         ],
         "statusTitle": "Runtime Status",

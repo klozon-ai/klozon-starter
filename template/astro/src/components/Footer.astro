@@ -13,30 +13,33 @@ const t = getMessages(locale);
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+<footer class="border-t border-[var(--color-border)] bg-[var(--color-paper)]">
   <div class="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <p class="text-sm font-semibold text-[var(--color-ink)]">{siteName}</p>
+      <p class="text-sm font-semibold tracking-tight text-[var(--color-ink)]">{siteName}</p>
       <p class="mt-1 text-sm text-[var(--color-muted)]">{tagline}</p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-4 text-sm text-[var(--color-muted)]">
+    <div class="flex flex-wrap items-center gap-5 text-sm text-[var(--color-muted)]">
       <a href={localizedPath(locale, "home")} class="transition-colors hover:text-[var(--color-ink)]">
         {t.nav.home}
       </a>
       <a href={localizedPath(locale, "about")} class="transition-colors hover:text-[var(--color-ink)]">
         {t.nav.about}
       </a>
-      <a href="/llms.txt" class="transition-colors hover:text-[var(--color-ink)]">
+      <a href="/llms.txt" class="font-mono text-xs transition-colors hover:text-[var(--color-ink)]">
         {t.llmsLink}
+      </a>
+      <a href="/sitemap-index.xml" class="font-mono text-xs transition-colors hover:text-[var(--color-ink)]">
+        sitemap.xml
       </a>
     </div>
   </div>
 
   <div class="border-t border-[var(--color-border)]">
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-6 py-4 text-xs text-[var(--color-muted)]">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-6 py-4 text-xs text-[var(--color-subtle)]">
       <span>© {year} {siteName}. {t.footerNote}.</span>
-      <span class="rounded-full border border-[var(--color-border)] bg-[var(--color-paper)] px-2.5 py-0.5 font-mono">
+      <span class="chip-mono">
         {t.dataSource}: {t.sourceLabels[source]}
       </span>
     </div>
