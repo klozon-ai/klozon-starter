@@ -3,6 +3,9 @@ name: base
 version: 0.1.0
 title: Base
 preset: corporate-showcase
-schemas: []
-presets: []
+schemas:
+  - schemas/site_config.yaml
+  - schemas/page.yaml
+presets:
+  - presets/corporate-showcase.yaml
 views: []

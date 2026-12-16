@@ -1,19 +1,21 @@
 {
-  "schemaVersion": 1,
-  "template": "base",
-  "requiredTypes": [
-    "site_config",
-    "page"
-  ],
-  "requiredFields": {
-    "site_config": [
-      "siteName",
-      "capabilities"
-    ],
-    "page": [
-      "title",
-      "slug",
-      "summary"
-    ]
+  "name": "base",
+  "version": "0.1.0",
+  "description": "Klozon AI base starter template contract",
+  "requires": {
+    "site_config": {
+      "singleton": true,
+      "fields": {
+        "siteName": "string",
+        "capabilities": "object"
+      }
+    },
+    "page": {
+      "fields": {
+        "title": "string",
+        "slug": "string",
+        "summary": "text"
+      }
+    }
   }
 }
