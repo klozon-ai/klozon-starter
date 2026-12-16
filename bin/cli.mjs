@@ -53,4 +53,47 @@ if (name) {
   }
 }
 
+const templateName = name || "base";
+const readmeContent = `# ${templateName}
+
+Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
+
+## 目录结构
+
+- \`template/\`：Klozon 模板目录（含 \`template.yaml\`、\`template.manifest.json\`、\`styles/\` 与 \`astro/\` 前端代码）
+
+## 方式一：直接运行前端模板
+
+\`\`\`bash
+cd template/astro
+pnpm install
+pnpm dev
+\`\`\`
+
+## 方式二：配合 \`klz\` CLI 使用
+
+如果你已经安装 \`klz\`，可以在当前目录直接基于此模板初始化完整站点工作区（包含数据库、API 与前端）：
+
+\`\`\`bash
+# 基于当前本地模板初始化完整站点工作区
+klz init my-site --starter --starter-dir .
+
+# 进入站点目录并启动前后端开发环境
+cd my-site
+klz dev
+\`\`\`
+
+常用模板校验与预览命令：
+
+\`\`\`bash
+# 预览当前模板
+klz template preview ./template
+
+# 校验模板清单与契约
+klz template check ./template
+\`\`\`
+`;
+
+writeFileSync(resolve(dest, "README.md"), readmeContent, "utf8");
+
 console.log(`Initialized Klozon AI base template at ${dest}`);
