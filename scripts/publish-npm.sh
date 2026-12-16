@@ -194,13 +194,18 @@ publish_and_tag() {
   echo "npm identity: $(npm whoami --registry "$REGISTRY")"
 
   # Update version and publish first so failed npm publishes leave no local release commit/tag.
-  npm version "$NEXT_VERSION" --no-git-tag-version >/dev/null
+  if [[ "$PKG_VERSION" != "$NEXT_VERSION" ]]; then
+    npm version "$NEXT_VERSION" --no-git-tag-version >/dev/null
+  fi
 
   echo "--- publishing $PKG_NAME@$NEXT_VERSION ---"
   npm publish --registry "$REGISTRY" --access public
 
-  git add package.json
-  git commit -m "chore(release): $NEXT_TAG"
+  # Commit package.json only when the version was updated in this run.
+  if ! git diff --quiet -- package.json; then
+    git add package.json
+    git commit -m "chore(release): $NEXT_TAG"
+  fi
   git tag -a "$NEXT_TAG" -m "Release $NEXT_TAG" -m "$RELEASE_NOTES"
 
   if git remote get-url origin >/dev/null 2>&1; then
