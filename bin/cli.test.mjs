@@ -26,6 +26,7 @@ test("npx CLI scaffolds base template and updates template.yaml name", () => {
     const readme = readFileSync(join(dir, "README.md"), "utf8");
     assert.match(readme, /klz starter setup/);
     assert.match(readme, /pnpm dev/);
+    assert.match(readme, /npx skills add klozon-ai\/klozon-skills/);
     const yaml = readFileSync(join(dir, "template/template.yaml"), "utf8");
     assert.match(yaml, /^name: demo-tpl$/m);
   } finally {

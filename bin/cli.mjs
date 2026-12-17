@@ -121,6 +121,19 @@ cd template/astro
 pnpm install
 pnpm dev
 \`\`\`
+
+## 安装 Klozon Skills（AI 辅助建站推荐）
+
+在项目目录安装 Klozon 官方 Agent Skills 后，AI 助手（Claude Code、Cursor、Antigravity 等）即可自动按规范完成全栈建站、Schema 设计、路由扩展与部署：
+
+\`\`\`bash
+npx skills add klozon-ai/klozon-skills
+\`\`\`
+
+常用 Skill 分工：
+- \`klozon-fullstack\`：建站、Schema 设计、业务路由、前后端集成与发布
+- \`klozon-growth\`：内容发布、SEO/GEO、订单与数据统计
+- \`klozon-orchestrator\`：Agent 权限治理与 MCP 集成
 `;
 
 writeFileSync(resolve(dest, "README.md"), readmeContent, "utf8");

@@ -22,4 +22,16 @@ npx @klozon-ai/starter@latest my-template --template blank --name my-template
 
 This scaffolds the starter under `my-template/template/`, matching the `klz` workspace layout.
 
+## Agent Skills
+
+Install Klozon official Agent Skills so AI coding assistants follow Klozon full-stack, growth, and orchestration workflows:
+
+```bash
+npx skills add klozon-ai/klozon-skills
+```
+
+- `klozon-fullstack`: site building, schema design, declarative routes, and release
+- `klozon-growth`: content authoring, SEO/GEO, commerce, and analytics
+- `klozon-orchestrator`: agent RBAC, governance, and MCP integration
+
 Industry templates have moved to `klozon-templates`.
