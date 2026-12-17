@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     ssr: {
-      noExternal: true,
+      noExternal: ["@klozon-ai/core", "@klozon-ai/astro"],
     },
     plugins: [tailwindcss()],
   },
