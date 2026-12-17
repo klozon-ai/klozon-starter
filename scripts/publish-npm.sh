@@ -119,10 +119,12 @@ run_checks() {
   echo "==> Running pre-release checks (tests)"
   npm test
 
-  # Warn if local build/install artifacts inside template/ would be packed into npm.
-  if [[ -d "$ROOT/template/astro/node_modules" || -d "$ROOT/template/astro/.astro" ]]; then
-    echo "WARN: template/astro contains local node_modules or .astro cache that may bloat the tarball." >&2
-  fi
+  # Warn if local build/install artifacts inside templates/ would be packed into npm.
+  for astro_dir in "$ROOT"/templates/*/astro; do
+    if [[ -d "$astro_dir/node_modules" || -d "$astro_dir/.astro" ]]; then
+      echo "WARN: ${astro_dir#"$ROOT"/} contains local node_modules or .astro cache that may bloat the tarball." >&2
+    fi
+  done
 }
 
 build_release_notes() {

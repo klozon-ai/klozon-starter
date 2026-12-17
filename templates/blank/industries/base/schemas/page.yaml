@@ -1,0 +1,19 @@
+type: page
+description: Static or landing page
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL path slug for the page
+  title:
+    type: string
+    required: true
+    description: Page display title
+  summary:
+    type: text
+    description: Short page summary
+  content:
+    type: json
+    description: Localized page content payload

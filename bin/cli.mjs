@@ -4,11 +4,17 @@ import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const templateRoot = resolve(here, "../template");
+
+// Map supported template variants to their source directories.
+const TEMPLATE_DIRS = {
+  base: resolve(here, "../templates/base"),
+  blank: resolve(here, "../templates/blank"),
+};
 
 function parseArgs(argv) {
   let target = ".";
   let name = "";
+  let template = "base";
   let force = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -16,17 +22,24 @@ function parseArgs(argv) {
       force = true;
     } else if (arg === "--name" || arg === "-n") {
       name = argv[++i] ?? "";
+    } else if (arg === "--template" || arg === "-t") {
+      template = argv[++i] ?? "";
     } else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: npx @klozon-ai/starter [target-dir] [--name <template-name>] [--force]");
+      console.log("Usage: npx @klozon-ai/starter [target-dir] [--template <base|blank>] [--name <template-name>] [--force]");
       process.exit(0);
     } else if (!arg.startsWith("-")) {
       target = arg;
     }
   }
-  return { target, name, force };
+  return { target, name, template, force };
 }
 
-const { target, name, force } = parseArgs(process.argv.slice(2));
+const { target, name, template, force } = parseArgs(process.argv.slice(2));
+const templateRoot = TEMPLATE_DIRS[template];
+if (!templateRoot) {
+  console.error(`Unknown template "${template}". Available templates: ${Object.keys(TEMPLATE_DIRS).join(", ")}`);
+  process.exit(1);
+}
 const dest = resolve(process.cwd(), target);
 
 if (existsSync(dest) && readdirSync(dest).length > 0 && !force) {
@@ -68,7 +81,7 @@ if (name) {
   }
 }
 
-const templateName = name || "base";
+const templateName = name || template;
 const readmeContent = `# ${templateName}
 
 Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
@@ -112,4 +125,4 @@ pnpm dev
 
 writeFileSync(resolve(dest, "README.md"), readmeContent, "utf8");
 
-console.log(`Initialized Klozon AI base template at ${dest}`);
+console.log(`Initialized Klozon AI ${template} template at ${dest}`);

@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  getLocaleStaticPaths,
+  getMessages,
+  localizedPath,
+  resolveLocale,
+} from "../../lib/i18n";
+import { loadSiteData } from "../../lib/klozon";
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocale(Astro.params.lang);
+const t = getMessages(locale);
+const data = await loadSiteData();
+const page = data.aboutPage.content[locale];
+const siteName = data.siteConfig.siteName;
+---
+
+<BaseLayout
+  title={`${t.nav.about} · ${siteName}`}
+  description={page.intro}
+  siteName={siteName}
+  locale={locale}
+  currentPage="about"
+>
+  <main class="flex min-h-screen items-center justify-center bg-white px-6 py-12 font-sans text-zinc-900">
+    <div class="max-w-xl">
+      <span class="inline-block rounded-full border border-zinc-200 bg-zinc-100 px-3 py-0.5 font-mono text-xs text-zinc-600">
+        {t.nav.about}
+      </span>
+      <h1 class="mt-4 mb-3 text-3xl font-bold tracking-tight">{page.headline}</h1>
+      <p class="mb-6 text-base leading-relaxed text-zinc-600">{page.intro}</p>
+      <a class="text-sm text-zinc-900 hover:underline" href={localizedPath(locale, "home")}>
+        ← {t.nav.home}
+      </a>
+    </div>
+  </main>
+</BaseLayout>

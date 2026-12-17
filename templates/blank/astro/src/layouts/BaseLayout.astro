@@ -1,0 +1,58 @@
+---
+import "../styles/global.css";
+import { getMessages, type Locale, type PageKey } from "../lib/i18n";
+import { buildPageSeo } from "../lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  siteName: string;
+  locale: Locale;
+  currentPage: PageKey;
+}
+
+const { title, description, siteName, locale, currentPage } = Astro.props;
+const t = getMessages(locale);
+const seo = buildPageSeo({
+  title,
+  description,
+  siteName,
+  locale,
+  currentPage,
+  site: Astro.site,
+});
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={seo.canonicalUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={seo.zhUrl} />
+    <link rel="alternate" hreflang="en" href={seo.enUrl} />
+    <link rel="alternate" hreflang="x-default" href={seo.zhUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={seo.canonicalUrl} />
+    <meta property="og:locale" content={seo.ogLocale} />
+    <meta property="og:locale:alternate" content={seo.ogAlternateLocale} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(seo.jsonLd)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

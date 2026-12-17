@@ -1,0 +1,42 @@
+siteType: corporate-showcase
+description: Klozon AI base starter corporate showcase preset
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: Home
+    href: /
+  - id: nav_about
+    label: About
+    href: /about
+footerNav:
+  - id: footer_home
+    label: Home
+    href: /
+  - id: footer_about
+    label: About
+    href: /about
+defaultPages:
+  - slug: home
+    title: Klozon
+    summary: Build fast, maintainable AI-ready websites with Klozon.
+  - slug: about
+    title: About Klozon
+    summary: Learn about Klozon's architecture, design principles, and AI-native workflow.
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read

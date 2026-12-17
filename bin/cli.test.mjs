@@ -32,3 +32,37 @@ test("npx CLI scaffolds base template and updates template.yaml name", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("npx CLI scaffolds unstyled blank template with --template blank", () => {
+  const dir = mkdtempSync(join(tmpdir(), "klz-starter-blank-test-"));
+  try {
+    execFileSync(process.execPath, [cliPath, dir, "--template", "blank", "--name", "blank-site", "--force"], {
+      stdio: "pipe",
+    });
+    assert.ok(existsSync(join(dir, "template/styles/unstyled.yaml")));
+    assert.ok(!existsSync(join(dir, "template/astro/src/components/Header.astro")));
+    assert.ok(!existsSync(join(dir, "template/astro/src/components/Footer.astro")));
+    assert.ok(!existsSync(join(dir, "template/astro/src/components/ThemeToggle.tsx")));
+
+    const css = readFileSync(join(dir, "template/astro/src/styles/global.css"), "utf8");
+    assert.equal(css.trim(), '@import "tailwindcss";');
+
+    const yaml = readFileSync(join(dir, "template/template.yaml"), "utf8");
+    assert.match(yaml, /^name: blank-site$/m);
+    assert.match(yaml, /- unstyled/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("npx CLI rejects unknown template names", () => {
+  const dir = mkdtempSync(join(tmpdir(), "klz-starter-unknown-test-"));
+  try {
+    assert.throws(
+      () => execFileSync(process.execPath, [cliPath, dir, "--template", "unknown", "--force"], { stdio: "pipe" }),
+      /Unknown template "unknown"/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

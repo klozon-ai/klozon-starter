@@ -13,7 +13,11 @@ Includes:
 ## Usage
 
 ```bash
+# Default styled starter (base)
 npx @klozon-ai/starter@latest my-template --name my-template
+
+# Unstyled blank starter (no preset CSS, Header, Footer, or theme tokens)
+npx @klozon-ai/starter@latest my-template --template blank --name my-template
 ```
 
 This scaffolds the starter under `my-template/template/`, matching the `klz` workspace layout.

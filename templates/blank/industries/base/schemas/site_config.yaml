@@ -1,0 +1,17 @@
+type: site_config
+description: Singleton site configuration and capabilities
+singleton: true
+fields:
+  siteName:
+    type: string
+    required: true
+    description: Site display name
+  tagline:
+    type: json
+    description: Bilingual tagline map
+  description:
+    type: json
+    description: Bilingual site description map
+  capabilities:
+    type: object
+    description: Feature flags map (auth, commerce, leadForm, aiSupport)
