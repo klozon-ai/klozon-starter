@@ -22,6 +22,14 @@ npx @klozon-ai/starter@latest my-template --template blank --name my-template
 
 This scaffolds the starter under `my-template/template/`, matching the `klz` workspace layout.
 
+## Check the latest version
+
+```bash
+npm view @klozon-ai/starter version
+```
+
+Use `@latest` in the `npx` commands above to scaffold with the latest published version.
+
 ## Agent Skills
 
 Install Klozon official Agent Skills so AI coding assistants follow Klozon full-stack, growth, and orchestration workflows:
