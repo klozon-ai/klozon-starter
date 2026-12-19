@@ -92,12 +92,12 @@ Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
 
 ## 方式一：就地接入 \`klz\` 服务端能力（推荐）
 
-如果你已经安装 \`klz\`，可以在当前模板目录直接执行 \`klz starter setup\` 进行服务化加强（保留当前 \`template/\`，就地补齐数据库、API、Schema 与鉴权配置）：
+如果你已经安装 \`klz\`，可以在当前模板目录直接执行 \`klz site attach\` 进行服务化加强（保留当前 \`template/\`，就地补齐数据库、API、Schema 与鉴权配置）：
 
 \`\`\`bash
-# 先确认 operationContract 为 2，features.preflight 为 1
+# 先确认 operationContract 为 3，features.preflight 为 1
 klz version --format json
-klz starter setup
+klz site attach
 klz doctor --intent build --format json
 
 # 直接启动前后端开发环境
@@ -118,7 +118,7 @@ klz template check --dir ./template
 
 ## 方式二：仅独立运行前端模板
 
-如果暂时不需要服务端能力，只想先开发和预览前端页面（后续随时可以回到项目根目录执行 \`klz starter setup\` 接入服务端）：
+如果暂时不需要服务端能力，只想先开发和预览前端页面（后续随时可以回到项目根目录执行 \`klz site attach\` 接入服务端）：
 
 \`\`\`bash
 cd template/astro

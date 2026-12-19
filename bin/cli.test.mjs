@@ -24,7 +24,7 @@ test("npx CLI scaffolds base template and updates template.yaml name", () => {
     assert.ok(!existsSync(join(dir, "template/astro/node_modules")));
     assert.ok(!existsSync(join(dir, "template/astro/.logs")));
     const readme = readFileSync(join(dir, "README.md"), "utf8");
-    assert.match(readme, /klz starter setup/);
+    assert.match(readme, /klz site attach/);
     assert.match(readme, /klz doctor --intent build/);
     assert.match(readme, /klz check --profile release/);
     assert.match(readme, /klz doctor --intent operate/);

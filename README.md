@@ -1,6 +1,6 @@
 # klozon-starter
 
-The base and blank starters target operation contract 2. They do not install member or transaction services. Declare capabilities in the site and configure any required services separately.
+The base and blank starters target operation contract 3. They do not install member or transaction services. Declare capabilities in the site and configure any required services separately.
 
 Minimal AI-ready base template starter for Klozon.
 

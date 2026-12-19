@@ -5,7 +5,7 @@ The default clients read the curated catalog from
 Only `@klozon-ai/*` SDK packages are published to npm. Starters are distributed as
 versioned HTTPS `.tgz` archives pinned by `sha256-...` integrity — no npm
 publish is required. Local fixture tests publish neither resource, so use
-`--starter-dir` or an explicit `--template` Other source for development.
+`--from-dir` or an explicit `--template` Other source for development.
 
 ## Distribution channel and `source` convention
 
@@ -121,7 +121,7 @@ frontend.
 The registry is intentionally compact: schema version 1, at most 64 KiB and 32
 curated entries, unique IDs, and a default naming one curated ID. Each entry
 includes `version`, `source`, `integrity`, `frameworks`, `styles`, `engine`,
-`sdk`, and `capabilities`. Selection UI and `klz starter list` append `Other`
+`sdk`, and `capabilities`. Selection UI and `klz template list` append `Other`
 themselves; it is not stored in JSON. Other resolution bypasses the curated
 registry entirely and uses the same artifact safety checks afterward.
 
