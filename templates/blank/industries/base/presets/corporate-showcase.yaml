@@ -1,8 +1,6 @@
 siteType: corporate-showcase
 description: Klozon AI base starter corporate showcase preset
 capabilities:
-  auth: false
-  commerce: false
   leadForm: true
   aiSupport: true
 headerNav:

@@ -14,7 +14,5 @@ styles:
   - default
 manifest: template.manifest.json
 capabilities:
-  auth: false
-  commerce: false
   leadForm: true
   aiSupport: true

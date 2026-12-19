@@ -95,7 +95,7 @@ Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
 如果你已经安装 \`klz\`，可以在当前模板目录直接执行 \`klz starter setup\` 进行服务化加强（保留当前 \`template/\`，就地补齐数据库、API、Schema 与鉴权配置）：
 
 \`\`\`bash
-# 先确认 operationContract 为 1，features.preflight 为 1
+# 先确认 operationContract 为 2，features.preflight 为 1
 klz version --format json
 klz starter setup
 klz doctor --intent build --format json
