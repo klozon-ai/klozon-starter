@@ -109,7 +109,7 @@ klz dev
 klz template preview ./template
 
 # 校验模板清单与契约
-klz template check ./template
+klz template check --dir ./template
 \`\`\`
 
 ## 方式二：仅独立运行前端模板

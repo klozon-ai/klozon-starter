@@ -6,7 +6,7 @@
     "site_config": {
       "singleton": true,
       "fields": {
-        "siteName": "string",
+        "brandName": "string",
         "capabilities": "object"
       }
     },
@@ -14,7 +14,8 @@
       "fields": {
         "title": "string",
         "slug": "string",
-        "summary": "text"
+        "summary": "text",
+        "content": "json"
       }
     }
   }

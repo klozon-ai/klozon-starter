@@ -1,22 +1,17 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
-  getLocaleStaticPaths,
   getMessages,
   localizedPath,
   resolveLocale,
 } from "../../lib/i18n";
 import { loadSiteData } from "../../lib/klozon";
 
-export function getStaticPaths() {
-  return getLocaleStaticPaths();
-}
-
 const locale = resolveLocale(Astro.params.lang);
 const t = getMessages(locale);
 const data = await loadSiteData();
 const page = data.aboutPage.content[locale];
-const siteName = data.siteConfig.siteName;
+const siteName = data.siteConfig.brandName;
 ---
 
 <BaseLayout

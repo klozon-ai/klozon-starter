@@ -11,7 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
   const enPrinciples = data.aboutPage.content.en.principles;
 
   const body = [
-    `# ${data.siteConfig.siteName}`,
+    `# ${data.siteConfig.brandName}`,
     "",
     `> ${enDesc}`,
     `> ${zhDesc}`,

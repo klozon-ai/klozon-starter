@@ -6,9 +6,9 @@ Includes:
 - Astro + React + Tailwind CSS + Lucide icons
 - `@klozon-ai/core` & `@klozon-ai/astro`
 - Shared `BaseLayout` with Header, Footer, and flicker-free Dark Mode toggle
-- Static ZH/EN routes (`/`, `/about`, `/en`, `/en/about`)
+- Server-rendered ZH/EN routes (`/`, `/about`, `/en`, `/en/about`)
 - SEO (`sitemap`, JSON-LD, OpenGraph, `hreflang`, `robots.txt`) & GEO (`llms.txt`)
-- Dual-mode data loader (`KLOZON_BASE_URL` or Klozon `mock-data.json` fallback)
+- With `KLOZON_BASE_URL` and `KLOZON_SITE`, both variants read published `site_config.brandName` and localized `page.content` for home and about via the SDK. Missing API records fail visibly. Without an API URL the preview uses `mock-data.json`.
 
 ## Usage
 

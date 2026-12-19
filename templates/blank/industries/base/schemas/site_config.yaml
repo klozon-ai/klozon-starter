@@ -2,7 +2,10 @@ type: site_config
 description: Singleton site configuration and capabilities
 singleton: true
 fields:
-  siteName:
+  siteType: {type: string}
+  headerNav: {type: array}
+  footerNav: {type: array}
+  brandName:
     type: string
     required: true
     description: Site display name
