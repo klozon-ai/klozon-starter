@@ -43,3 +43,7 @@ npx skills add klozon-ai/klozon-skills
 - `klozon-orchestrator`: agent RBAC, governance, and MCP integration
 
 Industry templates have moved to `klozon-templates`.
+
+## Site handoff
+
+Use `klz version --format json` to confirm the operation contract before using `klz doctor --intent build`. Starter schemas describe initial site content. They do not require project goal or task schemas. For a reviewed site use `klz check --profile release` before deployment. Run `klz doctor --intent operate` under the actual workflow runner only when enabling continuous operation.
