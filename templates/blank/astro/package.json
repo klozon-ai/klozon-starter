@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/blank-astro",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,8 +13,8 @@
     "@astrojs/node": "^9.0.0",
     "@astrojs/react": "^4.2.0",
     "@astrojs/sitemap": "^3.2.1",
-    "@klozon-ai/astro": "^0.1.0",
-    "@klozon-ai/core": "^0.1.0",
+    "@klozon-ai/astro": "1.0.0",
+    "@klozon-ai/core": "1.0.0",
     "@tailwindcss/vite": "^4.0.0",
     "astro": "^5.4.0",
     "react": "^19.0.0",

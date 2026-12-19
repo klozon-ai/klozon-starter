@@ -18,11 +18,11 @@ importers:
         specifier: ^3.2.1
         version: 3.7.8
       '@klozon-ai/astro':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@klozon-ai/core':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@tailwindcss/vite':
         specifier: ^4.0.0
         version: 4.3.5(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
@@ -720,12 +720,12 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@klozon-ai/astro@0.1.0':
-    resolution: {integrity: sha512-zR50HB0pdiROFNAbVBgEl5cnM5LHnh8yF1yA4/eDUBSK1SY3ktlYJRKosUpyDIouffG59MkHY35rToEfNnsjnQ==}
+  '@klozon-ai/astro@1.0.0':
+    resolution: {integrity: sha512-seGD1BbF912I2jxo+ezfeKcjsxvqr48uH9B25Q8LKTqAyuPYAAcNbNs0Lguh8sQYfVrNUIlG6awfjfclRK+osg==}
     engines: {node: '>=20.19.0'}
 
-  '@klozon-ai/core@0.1.0':
-    resolution: {integrity: sha512-JqX1XYE9CC2FUvPaZCd4EOcN3BCACoyw9lYS9+75aftSmJcCQlCCtf5o2FE92zuu4JHqjdp3y5PmO4o+JSeYRQ==}
+  '@klozon-ai/core@1.0.0':
+    resolution: {integrity: sha512-O4tEAS5v8qLl6+S0X8C9PbXpFtgtcOvhUu4xOL4Ohvwv6YT4QElIvDnbdCbVUxdqTxrNRHh8DSa8F4nLxZs73g==}
     engines: {node: '>=20.0.0'}
 
   '@napi-rs/wasm-runtime@1.2.7':
@@ -3093,11 +3093,11 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@klozon-ai/astro@0.1.0':
+  '@klozon-ai/astro@1.0.0':
     dependencies:
-      '@klozon-ai/core': 0.1.0
+      '@klozon-ai/core': 1.0.0
 
-  '@klozon-ai/core@0.1.0': {}
+  '@klozon-ai/core@1.0.0': {}
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:

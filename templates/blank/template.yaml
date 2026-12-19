@@ -1,15 +1,15 @@
 schemaVersion: 1
 name: blank
-version: 0.1.0
+version: 1.0.0
 title: Klozon AI Blank Template
 industries:
   - base
 frameworks:
   astro:
-    version: 0.1.0
+    version: 1.0.0
     directory: astro
-    engine: ">=0.1.0 <1.0.0"
-    sdk: "0.1.0"
+    engine: ">=1.0.0 <2.0.0"
+    sdk: "1.0.0"
 styles:
   - unstyled
 manifest: template.manifest.json
