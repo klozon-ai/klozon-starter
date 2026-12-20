@@ -1,8 +1,8 @@
 siteType: corporate-showcase
 description: Klozon AI base starter corporate showcase preset
 capabilities:
-  leadForm: true
-  aiSupport: true
+  leadForm: false
+  aiSupport: false
 headerNav:
   - id: nav_home
     label: Home

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -60,6 +60,14 @@ const IGNORED_TEMPLATE_ENTRIES = new Set([
   ".vite",
   ".turbo",
   ".parcel-cache",
+  ".git",
+  ".history",
+  ".wrangler",
+  ".playwright-cli",
+  ".npmrc",
+  ".gitkeep",
+  ".idea",
+  ".vscode",
   ".logs",
   ".DS_Store",
 ]);
@@ -69,7 +77,7 @@ mkdirSync(templateDest, { recursive: true });
 cpSync(templateRoot, templateDest, {
   recursive: true,
   force: true,
-  filter: (src) => !IGNORED_TEMPLATE_ENTRIES.has(basename(src)),
+  filter: (src) => !IGNORED_TEMPLATE_ENTRIES.has(basename(src)) && !basename(src).startsWith(".env") && !lstatSync(src).isSymbolicLink(),
 });
 
 if (name) {

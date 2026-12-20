@@ -1,5 +1,7 @@
 # klozon-starter
 
+Base and blank start with lead forms and AI support disabled. Use `klz site attach` for a standalone template that needs a backend. Keep credentials in the backend environment.
+
 The base and blank starters target operation contract 3. They do not install member or transaction services. Declare capabilities in the site and configure any required services separately.
 
 Minimal AI-ready base template starter for Klozon.

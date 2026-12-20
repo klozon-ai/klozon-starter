@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, readdirSync, mkdirSync, writeFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +31,7 @@ test("npx CLI scaffolds base template and updates template.yaml name", () => {
     assert.match(readme, /pnpm dev/);
     assert.match(readme, /npx skills add klozon-ai\/klozon-skills/);
     const yaml = readFileSync(join(dir, "template/template.yaml"), "utf8");
+    assert.doesNotMatch(yaml, /(?:leadForm|aiSupport): true/);
     assert.match(yaml, /^name: demo-tpl$/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -52,6 +53,7 @@ test("npx CLI scaffolds unstyled blank template with --template blank", () => {
     assert.equal(css.trim(), '@import "tailwindcss";');
 
     const yaml = readFileSync(join(dir, "template/template.yaml"), "utf8");
+    assert.doesNotMatch(yaml, /(?:leadForm|aiSupport): true/);
     assert.match(yaml, /^name: blank-site$/m);
     assert.match(yaml, /- unstyled/);
   } finally {
@@ -69,4 +71,20 @@ test("npx CLI rejects unknown template names", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("local scaffolding excludes private files and development output", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "klz-starter-local-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = join(dir, "templates/base/astro");
+  const cli = join(dir, "bin/cli.mjs");
+  mkdirSync(dirname(cli), { recursive: true });
+  cpSync(cliPath, cli);
+  mkdirSync(join(source, ".logs"), { recursive: true });
+  const files = [".env", ".env.prod.local", ".npmrc", ".logs/debug.log", ".gitkeep"];
+  for (const file of files) writeFileSync(join(source, file), "private");
+  writeFileSync(join(source, "package.json"), "{}");
+  const dest = join(dir, "new-site");
+  execFileSync(process.execPath, [cli, dest]);
+  assert.deepEqual(readdirSync(join(dest, "template/astro")), ["package.json"]);
 });

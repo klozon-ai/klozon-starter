@@ -12,8 +12,8 @@
     "capabilities": {
       "auth": false,
       "commerce": false,
-      "leadForm": true,
-      "aiSupport": true
+      "leadForm": false,
+      "aiSupport": false
     }
   },
   "homePage": {
