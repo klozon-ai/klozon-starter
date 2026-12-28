@@ -7,7 +7,7 @@ import { gunzipSync } from "node:zlib";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 import {
   generateRegistryFixtures,
-  packCorporateStandard,
+  packStarter,
   readTarEntries,
   snapshotDirectory,
 } from "./fixtures.mjs";
@@ -15,7 +15,7 @@ import {
 test("shared deterministic fixtures cover curated and Other sources", (context) => {
   const temporary = mkdtempSync(join(tmpdir(), "klozon-registry-fixtures-"));
   context.after(() => rmSync(temporary, { recursive: true, force: true }));
-  const packed = packCorporateStandard(temporary);
+  const packed = packStarter(temporary);
   const first = join(temporary, "first");
   const second = join(temporary, "second");
   const manifest = generateRegistryFixtures(first, packed.path);
@@ -34,8 +34,8 @@ test("shared deterministic fixtures cover curated and Other sources", (context) 
   assert.ok(readTarEntries(readFileSync(join(first, "traversal.tgz"))).some((entry) => entry.name.includes("../")));
   assert.ok(readTarEntries(readFileSync(join(first, "symlink.tgz"))).some((entry) => entry.type === "2"));
   const incompatible = readTarEntries(readFileSync(join(first, "incompatible.tgz")))
-    .find((entry) => entry.name === "package/template.yaml");
-  assert.match(incompatible.content.toString("utf8"), /engine: ">=9\.0\.0 <9\.1\.0"/);
+    .find((entry) => entry.name === "package/templates/base/template.yaml");
+  assert.match(incompatible.content.toString("utf8"), /engine: "=9\.0\.0"/);
 
   const featured = parseStarterRegistry(readFileSync(join(first, "starters.json")));
   assert.equal(featured.starters[0].integrity, manifest.validIntegrity);

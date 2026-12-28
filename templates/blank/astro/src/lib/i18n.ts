@@ -1,8 +1,12 @@
 export type Locale = "zh" | "en";
 export type PageKey = "home" | "about";
 
-export const DEFAULT_LOCALE: Locale = "zh";
-export const SUPPORTED_LOCALES: readonly Locale[] = ["zh", "en"];
+const selected = import.meta.env.PUBLIC_SINGLE_LOCALE;
+export const SINGLE_LOCALE: Locale | undefined =
+  selected === "zh-CN" ? "zh" : selected === "en" ? "en" : undefined;
+if (selected && !SINGLE_LOCALE) throw new Error("Unsupported single locale");
+export const DEFAULT_LOCALE: Locale = SINGLE_LOCALE ?? "zh";
+export const SUPPORTED_LOCALES: readonly Locale[] = SINGLE_LOCALE ? [SINGLE_LOCALE] : ["zh", "en"];
 
 const uiMessages = {
   zh: {
@@ -43,8 +47,10 @@ const uiMessages = {
   },
 } as const;
 
-export function resolveLocale(param?: string): Locale {
-  return param === "en" ? "en" : DEFAULT_LOCALE;
+export function resolveLocale(param?: string): Locale | undefined {
+  if (!param) return DEFAULT_LOCALE;
+  if (SINGLE_LOCALE) return undefined;
+  return SUPPORTED_LOCALES.find((locale) => locale === param);
 }
 
 export function getAlternateLocale(locale: Locale): Locale {
@@ -56,7 +62,7 @@ export function getMessages(locale: Locale) {
 }
 
 export function localizedPath(locale: Locale, page: PageKey): string {
-  const prefix = locale === "en" ? "/en" : "";
+  const prefix = locale !== DEFAULT_LOCALE ? "/en" : "";
   if (page === "home") {
     return prefix || "/";
   }
@@ -64,6 +70,7 @@ export function localizedPath(locale: Locale, page: PageKey): string {
 }
 
 export function getLocaleStaticPaths() {
+  if (SINGLE_LOCALE) return [{ params: { lang: undefined } }];
   return [
     { params: { lang: undefined } },
     { params: { lang: "en" } },

@@ -7,8 +7,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 
 const registryDirectory = dirname(fileURLToPath(import.meta.url));
-const packagesDirectory = resolve(registryDirectory, "../packages");
-const distRegistryPath = resolve(registryDirectory, "../dist/starters.json");
+const root = resolve(registryDirectory, "..");
 const expectedErrors = {
   valid: null,
   tampered: "INTEGRITY_MISMATCH",
@@ -18,50 +17,25 @@ const expectedErrors = {
   "missing-integrity": "MISSING_INTEGRITY",
 };
 
-export function packStarter(starterId, destination) {
-  const starterDirectory = resolve(packagesDirectory, starterId);
-  const output = execFileSync(
-    "pnpm",
-    ["pack", "--pack-destination", destination],
-    { cwd: starterDirectory, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
-  );
-  const filename = output.trim().split("\n").at(-1).trim();
-  const tarball = resolve(destination, filename);
-  return { filename, path: tarball, data: readFileSync(tarball) };
+export function packStarter(destination) {
+  const [pkg] = JSON.parse(execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", destination],
+    {cwd: root, encoding:"utf8"}));
+  const path = resolve(destination, pkg.filename);
+  return { filename:pkg.filename, path, data:readFileSync(path) };
 }
 
-export function packCorporateStandard(destination) {
-  return packStarter("corporate-standard", destination);
-}
-
-// Reads dist/starters.json when present; otherwise builds a fallback from packages/ so tests pass before packing.
+// Synthetic catalog for the shared resolver tests. Both variants ship in one npm artifact.
 export function loadStarterRegistry() {
-  if (existsSync(distRegistryPath)) {
-    return { fromDist: true, raw: readFileSync(distRegistryPath, "utf8") };
-  }
-  const starters = readdirSync(packagesDirectory, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(packagesDirectory, entry.name, "package.json")))
-    .map((entry) => {
-      const id = entry.name;
-      const pkg = JSON.parse(readFileSync(join(packagesDirectory, id, "package.json"), "utf8"));
-      const yaml = readFileSync(join(packagesDirectory, id, "template.yaml"), "utf8");
-      const engine = yaml.match(/^\s+engine:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? ">=0.1.0 <1.0.0";
-      const sdk = yaml.match(/^\s+sdk:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? "0.1.0";
-      return {
-        id,
-        version: pkg.version,
-        source: `https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts/${id}-${pkg.version}.tgz`,
-        integrity: integrityFor(id),
-        frameworks: ["astro"],
-        styles: ["editorial-light"],
-        engine,
-        sdk,
-        capabilities: { auth: false, commerce: false, leadForm: true, aiSupport: true },
-      };
-    });
-  starters.sort((a, b) => (a.id === "corporate-standard" ? -1 : b.id === "corporate-standard" ? 1 : a.id.localeCompare(b.id)));
-  const payload = { schemaVersion: 1, default: starters[0]?.id ?? "corporate-standard", starters };
-  return { fromDist: false, raw: `${JSON.stringify(payload)}\n` };
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const starters = ["base","blank"].map(id => {
+    const yaml = readFileSync(join(root, "templates", id, "template.yaml"), "utf8");
+    const engine = yaml.match(/^    engine: "(.+)"$/m)[1];
+    const sdk = yaml.match(/^    sdk: "(.+)"$/m)[1];
+    return { id, version:pkg.version, source:"npm:"+pkg.name+"@"+pkg.version,
+      integrity:integrityFor(yaml), frameworks:["astro"], styles:[id==="base"?"default":"unstyled"],
+      engine,sdk, capabilities:{leadForm:false,aiSupport:false} };
+  });
+  return { raw: JSON.stringify({schemaVersion:1, default:"base", starters}) };
 }
 
 export function generateRegistryFixtures(outputDirectory, starterTarball) {
@@ -69,7 +43,7 @@ export function generateRegistryFixtures(outputDirectory, starterTarball) {
   const valid = readFileSync(starterTarball);
   const integrity = integrityFor(valid);
   const parsedRegistry = parseStarterRegistry(loadStarterRegistry().raw);
-  const template = parsedRegistry.starters.find((s) => s.id === "corporate-standard") ?? parsedRegistry.starters[0];
+  const template = parsedRegistry.starters[0];
   const featured = {
     schemaVersion: 1,
     default: template.id,
@@ -82,18 +56,18 @@ export function generateRegistryFixtures(outputDirectory, starterTarball) {
     "valid.tgz": valid,
     "tampered.tgz": tamper(valid),
     "traversal.tgz": createTarball([
-      fileEntry("package/template.yaml", "schemaVersion: 1\n"),
+      fileEntry("package/templates/base/template.yaml", "schemaVersion: 1\n"),
       fileEntry("package/../escape.txt", "do not extract\n"),
     ]),
     "symlink.tgz": createTarball([
-      fileEntry("package/template.yaml", "schemaVersion: 1\n"),
+      fileEntry("package/templates/base/template.yaml", "schemaVersion: 1\n"),
       symlinkEntry("package/escape", "../../outside"),
     ]),
     "incompatible.tgz": replaceTarText(
       valid,
-      "package/template.yaml",
-      'engine: ">=0.1.0 <1.0.0"',
-      'engine: ">=9.0.0 <9.1.0"',
+      "package/templates/base/template.yaml",
+      'engine: "=1.3.0"',
+      'engine: "=9.0.0"',
     ),
   };
 
@@ -160,7 +134,7 @@ export function readTarEntries(data) {
 }
 
 function tamper(data) {
-  return replaceTarText(data, "package/template.yaml", "Corporate Standard", "Corporate standarD");
+  return replaceTarText(data, "package/templates/base/template.yaml", "Klozon AI Base", "Klozon AI BasE");
 }
 
 function replaceTarText(data, entryName, before, after) {

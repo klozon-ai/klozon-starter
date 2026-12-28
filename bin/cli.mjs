@@ -103,7 +103,7 @@ Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
 如果你已经安装 \`klz\`，可以在当前模板目录直接执行 \`klz site attach\` 进行服务化加强（保留当前 \`template/\`，就地补齐数据库、API、Schema 与鉴权配置）：
 
 \`\`\`bash
-# 先确认 operationContract 为 3，features.preflight 为 1
+# klz 1.3.0 · Node.js 22.14+ (22.x) 或 24.x · pnpm 10.28.2
 klz version --format json
 klz site attach
 klz doctor --intent build --format json
@@ -115,11 +115,13 @@ klz dev
 常用模板校验与预览命令：
 
 \`\`\`bash
-# 预览当前模板
+# 构建后预览当前模板
 klz template preview ./template
 
 # 校验模板清单与契约
 klz template check --dir ./template
+# 接入后从站点根目录核对实际 Schema
+klz template check --manifest template/template.manifest.json --format json
 \`\`\`
 
 接入后先用 klz site describe --format json 确认实际契约。基础包不预置岗位任务表。交接使用运行队列，不要为接单额外创建内容类型。发布前在已审阅的工作区执行 klz check --profile release，部署目标执行 klz doctor --intent deploy。需要持续运营时，再由执行身份使用 klz workflow check 和 klz doctor --intent operate，独立核验审批与接单情况。
@@ -129,9 +131,8 @@ klz template check --dir ./template
 如果暂时不需要服务端能力，只想先开发和预览前端页面（后续随时可以回到项目根目录执行 \`klz site attach\` 接入服务端）：
 
 \`\`\`bash
-cd template/astro
-pnpm install
-pnpm dev
+cd template
+KLOZON_MOCK=1 klz dev --no-api
 \`\`\`
 
 ## 安装 Klozon Skills（AI 辅助建站推荐）

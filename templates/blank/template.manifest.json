@@ -1,13 +1,15 @@
 {
   "name": "blank",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "description": "Klozon AI unstyled blank starter template contract",
   "requires": {
     "site_config": {
       "singleton": true,
       "fields": {
         "brandName": "string",
-        "capabilities": "object"
+        "capabilities": "object",
+        "tagline": "json",
+        "description": "json"
       }
     },
     "page": {

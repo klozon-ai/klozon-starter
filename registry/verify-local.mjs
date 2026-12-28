@@ -3,13 +3,13 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
-import { generateRegistryFixtures, packCorporateStandard } from "./fixtures.mjs";
+import { generateRegistryFixtures, packStarter } from "./fixtures.mjs";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 
 const temporary = mkdtempSync(join(tmpdir(), "klozon-registry-http-"));
 let server;
 try {
-  const packed = packCorporateStandard(temporary);
+  const packed = packStarter(temporary);
   const fixtures = join(temporary, "fixtures");
   const manifest = generateRegistryFixtures(fixtures, packed.path);
   const types = { ".json": "application/json", ".tgz": "application/gzip" };

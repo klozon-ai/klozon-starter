@@ -1,6 +1,7 @@
 ---
 import ThemeToggle from "./ThemeToggle";
 import {
+  SINGLE_LOCALE,
   getAlternateLocale,
   getMessages,
   localizedPath,
@@ -66,14 +67,14 @@ const navItems: Array<{ key: PageKey; label: string; href: string }> = [
       <div class="h-4 w-px bg-[var(--color-border)]" aria-hidden="true"></div>
 
       <div class="flex items-center gap-2">
-        <a
+        {!SINGLE_LOCALE && <a
           href={alternateHref}
           aria-label={t.toggleLangLabel}
           title={t.toggleLangLabel}
           class="inline-flex h-8 items-center justify-center rounded-lg border border-[var(--color-border)] bg-transparent px-2.5 font-mono text-xs font-medium text-[var(--color-muted)] transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)]"
         >
           {t.toggleLang}
-        </a>
+        </a>}
         <ThemeToggle client:load lightLabel={t.themeLight} darkLabel={t.themeDark} />
       </div>
     </div>

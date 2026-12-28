@@ -8,6 +8,7 @@ import {
 import { loadSiteData, pickLocalized } from "../../lib/klozon";
 
 const locale = resolveLocale(Astro.params.lang);
+if (!locale) return new Response("Not found", { status: 404 });
 const t = getMessages(locale);
 const data = await loadSiteData();
 const page = data.aboutPage.content[locale];

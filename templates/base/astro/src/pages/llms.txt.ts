@@ -1,36 +1,35 @@
 import type { APIRoute } from "astro";
-import { localizedPath } from "../lib/i18n";
+import { localizedPath, getMessages, DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../lib/i18n";
 import { loadSiteData, pickLocalized } from "../lib/klozon";
 import { absoluteUrl } from "../lib/seo";
 
 export const GET: APIRoute = async ({ site }) => {
   const data = await loadSiteData();
-  const enDesc = pickLocalized(data.siteConfig.description, "en");
-  const zhDesc = pickLocalized(data.siteConfig.description, "zh");
-  const enFeatures = data.homePage.content.en.features;
-  const enPrinciples = data.aboutPage.content.en.principles;
-
+  const zh = DEFAULT_LOCALE === "zh";
+  const home = data.homePage.content[DEFAULT_LOCALE];
+  const about = data.aboutPage.content[DEFAULT_LOCALE];
   const body = [
     `# ${data.siteConfig.brandName}`,
     "",
-    `> ${enDesc}`,
-    `> ${zhDesc}`,
+    ...SUPPORTED_LOCALES.map((locale) => `> ${pickLocalized(data.siteConfig.description, locale)}`),
     "",
-    "## Pages",
-    `- [Home (ZH)](${absoluteUrl(localizedPath("zh", "home"), site)}): ${data.homePage.content.zh.headline}`,
-    `- [About (ZH)](${absoluteUrl(localizedPath("zh", "about"), site)}): ${data.aboutPage.content.zh.headline}`,
-    `- [Home (EN)](${absoluteUrl(localizedPath("en", "home"), site)}): ${data.homePage.content.en.headline}`,
-    `- [About (EN)](${absoluteUrl(localizedPath("en", "about"), site)}): ${data.aboutPage.content.en.headline}`,
+    zh ? "## 页面" : "## Pages",
+    ...SUPPORTED_LOCALES.flatMap((locale) => {
+      const t = getMessages(locale);
+      return [
+        `- [${t.nav.home}](${absoluteUrl(localizedPath(locale, "home"), site)}): ${data.homePage.content[locale].headline}`,
+        `- [${t.nav.about}](${absoluteUrl(localizedPath(locale, "about"), site)}): ${data.aboutPage.content[locale].headline}`,
+      ];
+    }),
     "",
-    "## Core Capabilities",
-    ...enFeatures.map((item) => `- **${item.title}**: ${item.description}`),
+    `## ${home.featuresTitle}`,
+    ...home.features.map((item) => `- **${item.title}**: ${item.description}`),
     "",
-    "## Design Principles",
-    ...enPrinciples.map((item) => `- **${item.title}**: ${item.description}`),
+    zh ? "## 设计原则" : "## Design Principles",
+    ...about.principles.map((item) => `- **${item.title}**: ${item.description}`),
     "",
-    "## Optional",
-    `- [Sitemap](${absoluteUrl("/sitemap-index.xml", site)}): XML sitemap index for crawlers`,
-    `- [Robots](${absoluteUrl("/robots.txt", site)}): Crawler access policy`,
+    `- [${zh ? "站点地图" : "Sitemap"}](${absoluteUrl("/sitemap.xml", site)})`,
+    `- [Robots](${absoluteUrl("/robots.txt", site)})`,
     "",
   ].join("\n");
 

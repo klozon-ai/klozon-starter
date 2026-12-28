@@ -1,3 +1,4 @@
+import { buildSitemapXml } from "@klozon-ai/core";
 import type { Locale, PageKey } from "./i18n";
 import { getMessages, localizedPath, SUPPORTED_LOCALES } from "./i18n";
 
@@ -5,7 +6,7 @@ export const DEFAULT_SITE_URL = "http://localhost:4321";
 const SITEMAP_PAGES: readonly PageKey[] = ["home", "about"];
 
 export function resolveSiteUrl(site?: URL): string {
-  const raw = site?.toString() || process.env.PUBLIC_SITE_URL || DEFAULT_SITE_URL;
+  const raw = process.env.PUBLIC_SITE_URL || site?.toString() || DEFAULT_SITE_URL;
   return raw.replace(/\/$/, "");
 }
 
@@ -88,19 +89,8 @@ export function buildSitemapIndexXml(site?: URL): string {
 }
 
 export function buildSitemapUrlsetXml(site?: URL): string {
-  // Use pure sitemap XML namespace so browsers render the XML tree rather than XHTML text.
   const entries = SITEMAP_PAGES.flatMap((page) =>
-    SUPPORTED_LOCALES.map((locale) => {
-      const loc = absoluteUrl(localizedPath(locale, page), site);
-      return `  <url><loc>${loc}</loc></url>`;
-    }),
+    SUPPORTED_LOCALES.map((locale) => ({ loc: localizedPath(locale, page) })),
   );
-
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...entries,
-    "</urlset>",
-    "",
-  ].join("\n");
+  return buildSitemapXml(entries, resolveSiteUrl(site));
 }

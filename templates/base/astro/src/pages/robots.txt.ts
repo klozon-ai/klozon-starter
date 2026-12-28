@@ -10,7 +10,7 @@ const AI_CRAWLERS = [
 ] as const;
 
 export const GET: APIRoute = ({ site }) => {
-  const sitemapUrl = absoluteUrl("/sitemap-index.xml", site);
+  const sitemapUrl = absoluteUrl("/sitemap.xml", site);
   const llmsUrl = absoluteUrl("/llms.txt", site);
 
   const lines = [

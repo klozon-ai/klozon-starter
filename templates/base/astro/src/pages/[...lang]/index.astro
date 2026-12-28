@@ -3,11 +3,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
   getMessages,
   localizedPath,
+  SINGLE_LOCALE,
   resolveLocale,
 } from "../../lib/i18n";
 import { loadSiteData, pickLocalized } from "../../lib/klozon";
 
 const locale = resolveLocale(Astro.params.lang);
+if (!locale) return new Response("Not found", { status: 404 });
 const t = getMessages(locale);
 const data = await loadSiteData();
 const page = data.homePage.content[locale];
@@ -17,7 +19,7 @@ const description = pickLocalized(data.siteConfig.description, locale);
 
 const cardActions = [
   { href: localizedPath(locale, "about"), label: page.primaryCta },
-  { href: localizedPath(locale === "zh" ? "en" : "zh", "home"), label: t.toggleLangLabel },
+  ...(!SINGLE_LOCALE ? [{ href: localizedPath(locale === "zh" ? "en" : "zh", "home"), label: t.toggleLangLabel }] : []),
   { href: "/llms.txt", label: page.secondaryCta },
 ];
 ---
