@@ -66,7 +66,7 @@ export function generateRegistryFixtures(outputDirectory, starterTarball) {
     "incompatible.tgz": replaceTarText(
       valid,
       "package/templates/base/template.yaml",
-      'engine: "=1.3.2"',
+      'engine: "=1.3.3"',
       'engine: "=9.0.0"',
     ),
   };
