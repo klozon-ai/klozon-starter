@@ -1,14 +1,14 @@
 schemaVersion: 1
 name: blank
-version: 1.3.3
+version: 1.3.4
 title: Klozon AI Blank Template
 industries:
   - base
 frameworks:
   astro:
-    version: 1.3.3
+    version: 1.3.4
     directory: astro
-    engine: "=1.3.3"
+    engine: "=1.3.4"
     sdk: "1.2.1"
     singleLocales: [zh-CN, en]
 styles:
