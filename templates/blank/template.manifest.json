@@ -1,6 +1,6 @@
 {
   "name": "blank",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Klozon AI unstyled blank starter template contract",
   "requires": {
     "site_config": {

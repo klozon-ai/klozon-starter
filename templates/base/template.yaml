@@ -1,15 +1,15 @@
 schemaVersion: 1
 name: base
-version: 1.3.1
+version: 1.3.2
 title: Klozon AI Base Template
 industries:
   - base
 frameworks:
   astro:
-    version: 1.3.1
+    version: 1.3.2
     directory: astro
-    engine: "=1.3.1"
-    sdk: "1.2.0"
+    engine: "=1.3.2"
+    sdk: "1.2.1"
     singleLocales: [zh-CN, en]
 styles:
   - default
