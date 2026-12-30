@@ -103,7 +103,7 @@ Klozon AI 模板工程（由 \`@klozon-ai/starter\` 生成）。
 如果你已经安装 \`klz\`，可以在当前模板目录直接执行 \`klz site attach\` 进行服务化加强（保留当前 \`template/\`，就地补齐数据库、API、Schema 与鉴权配置）：
 
 \`\`\`bash
-# klz 1.3.4 · Node.js 22.14+ (22.x) 或 24.x · pnpm 10.28.2
+# klz 1.3.5 · Node.js 22.14+ (22.x) 或 24.x · pnpm 10.28.2
 klz version --format json
 klz site attach
 klz doctor --intent build --format json
